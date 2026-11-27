@@ -1730,7 +1730,6 @@ def send_optional_alerts(
             prev_notified_price = notified.get(o.uid)
             if prev_notified_price is None or o.price_pix < prev_notified_price - 20:
                 alerts.append(o)
-                notified[o.uid] = o.price_pix
 
     comm_alerts: List[CommunityDeal] = []
     for d in comm_deals:
@@ -1742,7 +1741,6 @@ def send_optional_alerts(
             prev_cp = notified_comm.get(d.url)
             if prev_cp is None or d.price < prev_cp - 20:
                 comm_alerts.append(d)
-                notified_comm[d.url] = d.price
 
     if not alerts and not comm_alerts and not force_test:
         return
@@ -1767,6 +1765,7 @@ def send_optional_alerts(
             lines.append(f"  {d.url}")
 
     msg = "\n".join(lines)
+    sent_ok = False
 
     try:
         if tg_token and tg_chat:
@@ -1775,10 +1774,50 @@ def send_optional_alerts(
                 json={"chat_id": tg_chat, "text": msg, "disable_web_page_preview": True},
                 timeout=10,
             )
-            resp.raise_for_status()
+            if not resp.ok:
+                desc = ""
+                try:
+                    desc = str(resp.json().get("description") or "")
+                except Exception:
+                    desc = f"HTTP {resp.status_code}"
+                log.warning("Telegram recusou envio p/ TELEGRAM_CHAT_ID (%s). Tentando localizar conversa via getUpdates...", desc)
+                ru = requests.get(f"https://api.telegram.org/bot{tg_token}/getUpdates?limit=10", timeout=10)
+                fallback_chat = None
+                if ru.ok:
+                    updates = ru.json().get("result") or []
+                    for upd in reversed(updates):
+                        m_obj = upd.get("message") or upd.get("my_chat_member") or {}
+                        ch = m_obj.get("chat") or {}
+                        if ch.get("id") and not ch.get("is_bot", False):
+                            fallback_chat = ch["id"]
+                            break
+                    if not updates:
+                        log.warning("Telegram getUpdates vazio: nenhuma mensagem /start foi enviada ao bot ainda.")
+                if fallback_chat is not None:
+                    resp2 = requests.post(
+                        f"https://api.telegram.org/bot{tg_token}/sendMessage",
+                        json={"chat_id": fallback_chat, "text": msg, "disable_web_page_preview": True},
+                        timeout=10,
+                    )
+                    resp2.raise_for_status()
+                    sent_ok = True
+                    log.info("Telegram enviado via chat localizado no getUpdates (atualize TELEGRAM_CHAT_ID se desejar).")
+                else:
+                    resp.raise_for_status()
+            else:
+                sent_ok = True
         if discord_url:
-            requests.post(discord_url, json={"content": msg[:1950]}, timeout=10)
-        log.info("Alerta enviado com sucesso (%d catalogo, %d comunidade, test=%s).", len(alerts), len(comm_alerts), force_test)
+            rd = requests.post(discord_url, json={"content": msg[:1950]}, timeout=10)
+            rd.raise_for_status()
+            sent_ok = True
+        if sent_ok:
+            for o in alerts:
+                if o.price_pix is not None:
+                    notified[o.uid] = o.price_pix
+            for d in comm_alerts:
+                if d.price is not None:
+                    notified_comm[d.url] = d.price
+            log.info("Alerta enviado com sucesso (%d catalogo, %d comunidade, test=%s).", len(alerts), len(comm_alerts), force_test)
     except Exception as e:
         log.warning("Erro ao enviar alerta push: %s", e)
 
