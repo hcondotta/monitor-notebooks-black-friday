@@ -58,28 +58,33 @@ jobs:
       - name: Executar coleta de preços
         run: python monitor_precos.py
 
-      - name: Salvar histórico e planilha atualizados na branch main
+      - name: Preparar artefato limpo para GitHub Pages
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dados/historico_precos.json dados/historico_precos.csv RELATORIO_BLACK_FRIDAY.html RELATORIO_BLACK_FRIDAY.md notebooks_8gb_vram_rtx_radeon_brasil_2026.xlsx
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: atualiza precos ($(date '+%d/%m %H:%M')) [skip ci]"
-            git pull --rebase origin main || true
-            git push origin HEAD:main
-          else
-            echo "Sem alterações de preço nesta rodada."
-          fi
-
-      - name: Preparar artefato para GitHub Pages
-        run: |
-          mkdir -p _site
+          mkdir -p _site /tmp/out_snapshot
           cp RELATORIO_BLACK_FRIDAY.html _site/index.html
           cp RELATORIO_BLACK_FRIDAY.md _site/RELATORIO_BLACK_FRIDAY.md
           cp notebooks_8gb_vram_rtx_radeon_brasil_2026.xlsx _site/notebooks_8gb_vram_rtx_radeon_brasil_2026.xlsx
           cp dados/historico_precos.csv _site/historico_precos.csv
           cp dados/historico_precos.json _site/historico_precos.json
           touch _site/.nojekyll
+          cp RELATORIO_BLACK_FRIDAY.html RELATORIO_BLACK_FRIDAY.md notebooks_8gb_vram_rtx_radeon_brasil_2026.xlsx /tmp/out_snapshot/
+          cp dados/historico_precos.csv dados/historico_precos.json /tmp/out_snapshot/
+
+      - name: Salvar histórico e planilha atualizados na branch main (sem conflito)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git reset --hard origin/main
+          cp /tmp/out_snapshot/RELATORIO_BLACK_FRIDAY.html /tmp/out_snapshot/RELATORIO_BLACK_FRIDAY.md /tmp/out_snapshot/notebooks_8gb_vram_rtx_radeon_brasil_2026.xlsx .
+          cp /tmp/out_snapshot/historico_precos.csv /tmp/out_snapshot/historico_precos.json dados/
+          git add dados/historico_precos.json dados/historico_precos.csv RELATORIO_BLACK_FRIDAY.html RELATORIO_BLACK_FRIDAY.md notebooks_8gb_vram_rtx_radeon_brasil_2026.xlsx
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: atualiza precos ($(date '+%d/%m %H:%M')) [skip ci]"
+            git push origin HEAD:main || true
+          else
+            echo "Sem alterações de preço nesta rodada."
+          fi
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
