@@ -1,6 +1,6 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-11-27 14:00` | **Rodadas:** `35` (desde `2026-11-27 00:36`)
+- **Última atualização:** `2026-11-27 14:01` | **Rodadas:** `35` (desde `2026-11-27 00:36`)
 - **Catálogo em estoque:** `82` | **Imperdíveis:** `8` | **Boas promoções:** `11` | **≤ R$ 8.000:** `25` | **16 GB + 1 slot livre:** `9` | **Radar Comunidade:** `12`
 
 ## 1. Destaques Imperdíveis & Boas Promoções
@@ -29,7 +29,7 @@
 ## 2. Radar da Comunidade (Pelando, Adrenaline FOR SALE! & Boletando)
 | Preço | Temp. | Postado | GPU | Oferta | Loja | Fonte |
 |---:|---|---|---|---|---|---|
-| **R$ 6.399** | 983° | 12 h | **RTX 5060** | Notebook Acer Nitro V16 Core i5 RTX 5060 | Mercado Livre | [Pelando](https://www.pelando.com.br/d/notebook-acer-nitro-v16-core-i5-rtx-5060-c030) |
+| **R$ 6.399** | 1093° | 13 h | **RTX 5060** | Notebook Acer Nitro V16 Core i5 RTX 5060 | Mercado Livre | [Pelando](https://www.pelando.com.br/d/notebook-acer-nitro-v16-core-i5-rtx-5060-c030) |
 | **R$ 9.186** | Curadoria | 25/11 12:06 | **RTX 5070** | Notebook Gigabyte Gaming A16 GA6H – Intel i7-13620H, RTX 5070 8GB, 16GB 1TB SSD 16” FHD IPS 165 Hz W11 Preto – 9RGA6I77WHFHJK5US0X1 | Boletando | [Boletando](https://boletando.com/notebook-gigabyte-gaming-a16-ga6h-intel-i7-13620h-rtx-5070-8gb-16gb-1tb-ssd-16-fhd-ips-165-hz-w11-preto-9rga6i77whfhjk5us0x1/) |
 | **R$ 9.186** | 54° | 2 dias | **RTX 5070** | Notebook Gigabyte Gaming A16 I7 16gb 1tb SSD 16'' W11 RTX 5070 | Mercado Livre | [Pelando](https://www.pelando.com.br/d/notebook-gigabyte-i7-16gb-1tb-ssd-16-w11-rtx-5070-eb65) |
 | **R$ 9.209** | Curadoria | 25/11 12:38 | **RTX 5060** | Notebook Gamer Gigabyte A16 Intel Core i7-13620H, 32GB RAM, DDR5, RTX 5060, SSD 1TB Gen4, 16″ WUXGA, 165Hz, W11 Home – 9RGA6I76VHFHJH4US0X1 | Boletando | [Boletando](https://boletando.com/notebook-gamer-gigabyte-a16-intel-core-i7-13620h-32gb-ram-ddr5-rtx-5060-ssd-1tb-gen4-16-wuxga-165hz-w11-home-9rga6i76vhfhjh4us0x1/) |
