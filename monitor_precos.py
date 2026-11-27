@@ -1707,8 +1707,14 @@ def score_and_enrich(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
 def send_optional_alerts(
     offers: List[Offer], comm_deals: List[CommunityDeal], hist: Dict[str, Any], run_ts: str
 ) -> None:
-    tg_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    tg_chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    raw_tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    raw_chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    m_tok = re.search(r"(\d{6,16}:[A-Za-z0-9_-]{25,})", raw_tok)
+    tg_token = m_tok.group(1) if m_tok else ""
+    m_chat = re.search(r"(-?\d{5,16})", raw_chat)
+    tg_chat = m_chat.group(1) if m_chat else raw_chat
+    if raw_tok and not tg_token:
+        log.warning("Telegram: TELEGRAM_BOT_TOKEN nao segue o formato '123456789:AAH...' gerado pelo @BotFather (len=%d).", len(raw_tok))
     discord_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     force_test = ("--test-telegram" in sys.argv) or (os.environ.get("TEST_TELEGRAM", "").strip().lower() == "true")
 
