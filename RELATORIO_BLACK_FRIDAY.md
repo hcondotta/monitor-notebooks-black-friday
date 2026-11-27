@@ -1,7 +1,7 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-11-27 18:30` | **Rodadas:** `46` (desde `2026-11-27 00:36`)
-- **Catálogo em estoque:** `83` | **Imperdíveis:** `9` | **Boas promoções:** `7` | **16 GB + 1 slot livre:** `10` | **Radar Comunidade:** `12`
+- **Última atualização:** `2026-11-27 18:56` | **Rodadas:** `47` (desde `2026-11-27 00:36`)
+- **Catálogo em estoque:** `83` | **Imperdíveis:** `9` | **Boas promoções:** `7` | **16 GB + 1 slot livre:** `10` | **Radar Comunidade:** `11`
 - **Por faixa Pix:** **Ofertas -6000:** `3` | **Ofertas -7000:** `11` | **Ofertas -8000:** `11` | **Ofertas -9000:** `11` | **Ofertas -10000:** `11` | **Ofertas -11000:** `7` | **Ofertas -12000:** `10` | **Ofertas -13000:** `6` | **Ofertas -14000:** `4` | **Ofertas -16000:** `4` | **Ofertas -17000:** `2` | **Ofertas -21000:** `1` | **Ofertas -23000:** `1` | **Ofertas -54000:** `1`
 
 ## 1. Ofertas por Faixa de Preço (-6000, -7000, -8000, -9000...)
@@ -156,7 +156,6 @@
 | **R$ 11.076** | Curadoria | 25/11 12:21 | **RTX 5070** | Notebook Gamer Gigabyte AERO X16 1WH, AMD Ryzen AI 7 HX350, 32GB RAM, 1TB SSD, NVIDIA RTX 5070 8GB, 16″ QHD+ 165Hz IPS 100% sRGB, W11 – 9REG6AB7W | Boletando | [Boletando](https://boletando.com/notebook-gamer-gigabyte-aero-x16-1wh-amd-ryzen-ai-7-hx350-32gb-1tb-ssd-nvidia-rtx-5070-8gb-16-qhd-165hz-ips-100-srgb-w11-9reg6ab7wh2djheus0x2/) |
 | **R$ 12.240** | Curadoria | 26/11 17:44 | **RTX 5070** | Notebook Gamer Gigabyte AERO X16 2WH, AMD Ryzen 9 AI HX 370, 32GB RAM, 1TB SSD, NVIDIA RTX 5070 8GB, 16″ QHD+ 165Hz IPS 100% sRGB, W11 – 9REG6AC7 | Boletando | [Boletando](https://boletando.com/notebook-gamer-gigabyte-aero-x16-2wh-amd-ryzen-ai-9-hx-370-32gb-ram-1tb-ssd-nvidia-rtx-5070-8gb-16-qhd-165hz-ips-100-srgb-w11-9reg6ac7wh5djheus0x2/) |
 | **R$ 12.276** | Curadoria | 25/11 12:27 | **RTX 5070** | Notebook Gamer Gigabyte Aero X16 2WH – Ryzen 9 AI HX 370, RTX 5070, 32GB, 1TB, 16” IPS QHD 165 Hz, W11 – 9REG6AC7WH6DJHEUS0X2 | Boletando | [Boletando](https://boletando.com/notebook-gigabyte-aero-x16-2wh-r9-ai-hx-370-32gb-1tb-16-ips-qhd-rtx-5070-w11-cinza-9reg6ac7wh6djheus0x2/) |
-| **R$ 12.419** | Curadoria | 23/11 18:54 | **RTX 5070** | Kit Notebook Gamer Predator Helios Neo 16 AI – Intel® Core™ Ultra 9 275HX, RTX 5070 8GB, 32GB RAM, 1TB SSD, 16” QHD LED IPS 240Hz, W11 – PHN16-73 | Boletando | [Boletando](https://boletando.com/kit-notebook-gamer-predator-helios-neo-16-ai-intel-core-ultra-9-275hx-rtx-5070-8gb-32gb-ram-1tb-ssd-16-qhd-led-ips-240hz-w11-phn16-73-96sw-oculus-helux-prizm-gaming/) |
 | **R$ 13.358** | Curadoria | 25/11 12:16 | **RTX 5070** | Notebook Gigabyte Aorus Elite 16 BWH – Ultra 9-275HX RTX 5070 32GB 1TB SSD 16″ QHD+ IPS 165Hz W11 – 9RAE6I97WHADJH4US004 | Boletando | [Boletando](https://boletando.com/notebook-gigabyte-aorus-elite-16-bwh-ultra-9-275hx-rtx-5070-32gb-1tb-ssd-16-qhd-ips-165hz-w11-9rae6i97whadjh4us004/) |
 | **R$ 14.493** | Curadoria | 25/11 12:22 | **RTX 5070** | Notebook Gigabyte Aorus Elite 16 BWH – Ultra 9-275HX RTX 5070 32GB 2TB SSD 16″ QHD+ IPS 165Hz W11 – 9RAE6I97WHADJH4US004 | Boletando | [Boletando](https://boletando.com/notebook-gigabyte-aorus-elite-16-bwh-ultra-9-275hx-rtx-5070-32gb-2tb-ssd-16-qhd-ips-165hz-w11-9rae6i97whadjh4us004/) |
 
