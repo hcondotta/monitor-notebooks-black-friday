@@ -1704,6 +1704,84 @@ def score_and_enrich(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
 # =============================================================================
 # ALERTAS OPCIONAIS (TELEGRAM / DISCORD WEBHOOK)
 # =============================================================================
+def _format_offer_tg_html(o: Offer, prev_notified: Optional[float] = None) -> str:
+    ram_txt = f"{o.ram_gb} GB RAM" if o.ram_gb else "RAM n/d"
+    if (o.ram_free_slots or 0) >= 1:
+        slot_lbl = "1 slot livre" if o.ram_free_slots == 1 else f"{o.ram_free_slots} slots livres"
+        ram_txt = f"{ram_txt} ({slot_lbl})"
+    tgp_txt = f"{o.tgp_w} W Full Power" if (o.tgp_w and o.tgp_w >= 100) else (f"{o.tgp_w} W" if o.tgp_w else "TGP n/d")
+
+    price_line = f"💰 <b>{fmt_brl(o.price_pix)}</b> no Pix"
+    if o.net_cashback_price and o.cashback_pct:
+        price_line += f" • Líq. c/ {o.cashback_pct:g}% CB: <b>{fmt_brl(o.net_cashback_price)}</b>"
+    elif o.ram_gb and o.ram_gb < 16 and o.effective_16gb:
+        price_line += f" <i>(c/ +8GB: {fmt_brl(o.effective_16gb)})</i>"
+
+    drops: List[str] = []
+    if prev_notified and o.price_pix and prev_notified > o.price_pix + 1:
+        d_val = prev_notified - o.price_pix
+        d_pct = (d_val / prev_notified) * 100.0
+        drops.append(f"Caiu <b>{fmt_brl(d_val)} (-{d_pct:.1f}%)</b> desde último aviso ({fmt_brl(prev_notified)})")
+    elif o.overnight_delta is not None and o.overnight_delta < -5 and o.price_pix:
+        d_val = abs(o.overnight_delta)
+        old_p = o.price_pix + d_val
+        d_pct = (d_val / old_p) * 100.0
+        drops.append(f"Caiu <b>{fmt_brl(d_val)} (-{d_pct:.1f}%)</b> no monitor (era {fmt_brl(old_p)})")
+
+    if o.hist_avg and o.price_pix and o.hist_avg > o.price_pix + 30:
+        d_avg = o.hist_avg - o.price_pix
+        p_avg = abs(o.qnc_diff_pct) if (o.qnc_diff_pct is not None and o.qnc_diff_pct < 0) else ((d_avg / o.hist_avg) * 100.0)
+        drops.append(f"<b>-{fmt_brl(d_avg)} (-{p_avg:.1f}%)</b> vs média 120d ({fmt_brl(o.hist_avg)})")
+    elif not drops and o.price_no_coupon and o.price_pix and o.price_no_coupon > o.price_pix + 30:
+        d_cp = o.price_no_coupon - o.price_pix
+        p_cp = (d_cp / o.price_no_coupon) * 100.0
+        drops.append(f"<b>-{fmt_brl(d_cp)} (-{p_cp:.1f}%)</b> s/ preço cheio ({fmt_brl(o.price_no_coupon)})")
+
+    if not drops and o.price_pix:
+        th = DEAL_THRESHOLDS.get(o.gpu)
+        ref_p = (th[0] if (o.tgp_w or 0) >= 100 else th[2]) if th else None
+        if ref_p and ref_p > o.price_pix:
+            drops.append(f"<b>-{fmt_brl(ref_p - o.price_pix)}</b> abaixo da meta BF ({fmt_brl(ref_p)})")
+
+    if o.hist_min and o.price_pix and o.price_pix <= o.hist_min * 1.01:
+        drops.append("🏆 <b>Menor histórico</b>")
+
+    card = [
+        f"💻 <b>{html.escape(o.title)}</b>",
+        f"🎮 <b>{html.escape(o.gpu)}</b> • {html.escape(ram_txt)} • {html.escape(tgp_txt)}",
+        price_line,
+    ]
+    if drops:
+        card.append("📉 " + " • ".join(drops))
+    if o.coupon_code:
+        extra_cp = o.coupon_info.replace(o.coupon_code, "").strip()
+        extra_s = f" {html.escape(extra_cp)}" if extra_cp else ""
+        card.append(f"🎟 Cupom: <code>{html.escape(o.coupon_code)}</code>{extra_s}")
+    elif o.coupon_info:
+        card.append(f"🎟 Cupom: <b>{html.escape(o.coupon_info)}</b>")
+
+    safe_url = html.escape(o.url, quote=True)
+    card.append(f'🏪 <b>{html.escape(o.store_name)}</b> — <a href="{safe_url}">Abrir oferta ↗</a>')
+    return "\n".join(card)
+
+
+def _format_comm_tg_html(d: CommunityDeal) -> str:
+    card = [
+        f"🗣️ <b>{html.escape(d.title)}</b>",
+        f"🎮 <b>{html.escape(d.gpu)}</b> • {html.escape(d.source)} ({html.escape(d.temperature)})",
+        f"💰 <b>{fmt_brl(d.price)}</b> na <b>{html.escape(d.store_name)}</b>",
+    ]
+    th = DEAL_THRESHOLDS.get(d.gpu)
+    if th and d.price and th[0] > d.price + 30:
+        diff_ref = th[0] - d.price
+        card.append(f"📉 <b>-{fmt_brl(diff_ref)}</b> abaixo da referência {html.escape(d.gpu)} ({fmt_brl(th[0])})")
+    if d.coupon_hint and "cupom:" in d.coupon_hint.lower():
+        card.append(f"🎟 {html.escape(d.coupon_hint)}")
+    safe_url = html.escape(d.url, quote=True)
+    card.append(f'🔗 <a href="{safe_url}">Ver postagem no {html.escape(d.source)} ↗</a>')
+    return "\n".join(card)
+
+
 def send_optional_alerts(
     offers: List[Offer], comm_deals: List[CommunityDeal], hist: Dict[str, Any], run_ts: str
 ) -> None:
@@ -1728,14 +1806,14 @@ def send_optional_alerts(
     notified = hist.setdefault("notified", {})
     notified_comm = hist.setdefault("notified_comm", {})
 
-    alerts: List[Offer] = []
+    alerts: List[Tuple[Offer, Optional[float]]] = []
     for o in offers:
         if not o.in_stock or o.price_pix is None:
             continue
         if o.score >= 85 or (o.overnight_delta is not None and o.overnight_delta <= -300):
             prev_notified_price = notified.get(o.uid)
             if prev_notified_price is None or o.price_pix < prev_notified_price - 20:
-                alerts.append(o)
+                alerts.append((o, prev_notified_price))
 
     comm_alerts: List[CommunityDeal] = []
     for d in comm_deals:
@@ -1751,33 +1829,54 @@ def send_optional_alerts(
     if not alerts and not comm_alerts and not force_test:
         return
 
-    lines: List[str] = []
+    sep = "\n\n━━━━━━━━━━━━━━━━━━\n"
+    blocks: List[str] = []
     if force_test and not alerts and not comm_alerts:
-        in_stock = sorted([o for o in offers if o.in_stock and o.price_pix], key=lambda x: (-x.score, x.effective_16gb or 999999))
-        lines.append(f"✅ Teste Monitor Black Friday ({run_ts}) — Conexão ativa!")
-        lines.append(f"Catálogo em estoque: {len(in_stock)} | Radar Comunidade: {len(comm_deals)}")
-        for o in in_stock[:3]:
-            lines.append(f"• [Score {o.score} | {o.gpu}] {o.title} — {fmt_brl(o.price_pix)} ({o.store_name})")
+        in_stock = sorted(
+            [o for o in offers if o.in_stock and o.price_pix],
+            key=lambda x: (-x.score, x.effective_16gb or 999999),
+        )
+        header = (
+            f"✅ <b>Monitor Black Friday</b> • {html.escape(run_ts[-11:])}\n"
+            f"<i>Prévia do novo layout ({len(in_stock)} em estoque | {len(comm_deals)} na comunidade)</i>"
+        )
+        for o in in_stock[:5]:
+            blocks.append(_format_offer_tg_html(o, None))
+        comm_top = sorted([d for d in comm_deals if d.price], key=lambda x: (x.price or 999999, -x.temp_num))
+        if comm_top:
+            blocks.append(_format_comm_tg_html(comm_top[0]))
     else:
+        alerts.sort(key=lambda x: (-x[0].score, x[0].effective_16gb or 999999))
         total_n = len(alerts) + len(comm_alerts)
-        lines.append(f"🔥 Monitor Black Friday ({run_ts}) — {total_n} destaque(s):")
-        alerts.sort(key=lambda x: (-x.score, x.effective_16gb or 999999))
-        for o in alerts[:5]:
-            coup = f" | Cupom: {o.coupon_info}" if o.coupon_info else ""
-            lines.append(f"• [{o.gpu}] {o.title} — {fmt_brl(o.price_pix)} na {o.store_name}{coup}")
-            lines.append(f"  {o.url}")
-        for d in comm_alerts[:4]:
-            lines.append(f"• [Comunidade {d.source} | {d.gpu}] {d.title} — {fmt_brl(d.price)} ({d.store_name})")
-            lines.append(f"  {d.url}")
+        header = (
+            f"🔥 <b>Monitor Black Friday</b> • {html.escape(run_ts[-11:])}\n"
+            f"<i>{total_n} oferta(s) de destaque detectada(s) agora</i>"
+        )
+        for o, prev_p in alerts[:5]:
+            blocks.append(_format_offer_tg_html(o, prev_p))
+        for d in comm_alerts[:3]:
+            blocks.append(_format_comm_tg_html(d))
 
-    msg = "\n".join(lines)
+    footer = '\n\n📊 <a href="https://hcondotta.github.io/monitor-notebooks-black-friday/">Abrir Painel Completo &amp; Filtros ↗</a>'
+    msg_html = header
+    for blk in blocks:
+        if len(msg_html) + len(sep) + len(blk) + len(footer) <= 4050:
+            msg_html += sep + blk
+    msg_html += footer
+    msg_plain = BeautifulSoup(msg_html, "lxml").get_text("\n")
     sent_ok = False
 
     try:
         if tg_token and tg_chat:
+            tg_payload = {
+                "chat_id": tg_chat,
+                "text": msg_html,
+                "parse_mode": "HTML",
+                "disable_web_page_preview": True,
+            }
             resp = requests.post(
                 f"https://api.telegram.org/bot{tg_token}/sendMessage",
-                json={"chat_id": tg_chat, "text": msg, "disable_web_page_preview": True},
+                json=tg_payload,
                 timeout=10,
             )
             if not resp.ok:
@@ -1800,9 +1899,10 @@ def send_optional_alerts(
                     if not updates:
                         log.warning("Telegram getUpdates vazio: nenhuma mensagem /start foi enviada ao bot ainda.")
                 if fallback_chat is not None:
+                    tg_payload["chat_id"] = fallback_chat
                     resp2 = requests.post(
                         f"https://api.telegram.org/bot{tg_token}/sendMessage",
-                        json={"chat_id": fallback_chat, "text": msg, "disable_web_page_preview": True},
+                        json=tg_payload,
                         timeout=10,
                     )
                     resp2.raise_for_status()
@@ -1813,11 +1913,11 @@ def send_optional_alerts(
             else:
                 sent_ok = True
         if discord_url:
-            rd = requests.post(discord_url, json={"content": msg[:1950]}, timeout=10)
+            rd = requests.post(discord_url, json={"content": msg_plain[:1950]}, timeout=10)
             rd.raise_for_status()
             sent_ok = True
         if sent_ok:
-            for o in alerts:
+            for o, _ in alerts:
                 if o.price_pix is not None:
                     notified[o.uid] = o.price_pix
             for d in comm_alerts:
