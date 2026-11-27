@@ -1,23 +1,20 @@
 #!/usr/bin/env python3
 """
-Monitor de Precos Black Friday — Notebooks 8 GB VRAM no Brasil
-Fontes oficiais/publicas (HTTP limpo, sem bypass):
-  1. Que Notebook Comprar (API REST WP /wp-json/wp/v2/notebooks)
-  2. Avell (/notebooks/gamer e /notebooks/ion)
-  3. BenchPromos (/notebooks paginas 1..5)
-  4. NAVE (/ - opcional com fallback)
-
-Saidas geradas a cada execucao (30 em 30 min):
-  - dados/historico_precos.json      (serie temporal + menor preco da madrugada)
-  - dados/historico_precos.csv       (log tabular de todas as coletas)
-  - RELATORIO_BLACK_FRIDAY.html      (painel visual pronto para abrir as 6h)
-  - RELATORIO_BLACK_FRIDAY.md        (resumo enxuto em Markdown)
-  - notebooks_8gb_vram_rtx_radeon_brasil_2026.xlsx (atualiza aba ao vivo + precos BF)
-  - logs/monitor.log
+Monitor de Precos Black Friday v2 — Notebooks 8 GB VRAM no Brasil
+8 fontes publicas coletadas em paralelo (HTTP limpo, sem bypass):
+  1. Que Notebook Comprar (API REST WP — multi-lojas, cashback, parcelado, slots RAM)
+  2. Avell Oficial (/notebooks/gamer e /notebooks/ion)
+  3. BenchPromos (/notebooks paginas 1..8)
+  4. Acer Store Oficial (VTEX Catalog API)
+  5. Loja Oficial ASUS Brasil (Busca SSR)
+  6. NAVE Oficial (Shopify products.json)
+  7. Pelando (SSR — Radar Comunitario de Ofertas Relampago e Temperatura)
+  8. Boletando (WP REST API — Curadoria de Ofertas e Cupons)
 """
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 import hashlib
 import html
@@ -30,8 +27,8 @@ import shutil
 import subprocess
 import sys
 import time
-from dataclasses import dataclass, asdict, field
-from datetime import datetime
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote, urljoin
@@ -60,16 +57,22 @@ XLSX_FALLBACK = BASE_DIR / "notebooks_8gb_vram_rtx_radeon_brasil_2026_ATUALIZADO
 LOG_FILE = LOG_DIR / "monitor.log"
 
 UPGRADE_8GB_DDR5_COST = 350.0  # R$ estimado para +8 GB DDR5 em 2026
-TARGET_GPUS = ["RTX 5060", "RTX 5050", "RTX 4060", "RTX 4070", "RTX 5070"]
+TARGET_GPUS = [
+    "RTX 5060", "RTX 5050", "RTX 4060", "RTX 4070", "RTX 5070",
+    "RX 7600S", "RX 7700S", "RX 7600M XT",
+]
+QNC_QUERIES = ["RTX 5060", "RTX 5050", "RTX 4060", "RTX 4070", "RTX 5070", "RTX5060", "RTX5050", "RTX4060"]
 
-# Faixas alvo de preco efetivo (16GB+) para classificar boas promocoes
 DEAL_THRESHOLDS = {
-    # gpu: (alvo_bom_fullpower, alvo_imperdivel_fullpower, alvo_bom_baixo_tgp, alvo_imperdivel_baixo_tgp)
+    # gpu: (bom_fullpower, imperdivel_fullpower, bom_baixo_tgp, imperdivel_baixo_tgp)
     "RTX 5060": (7800, 7200, 7000, 6500),
     "RTX 5050": (6500, 6000, 5600, 5200),
     "RTX 4060": (6400, 5800, 5500, 5000),
     "RTX 4070": (8600, 7900, 7800, 7200),
     "RTX 5070": (9800, 9000, 9000, 8400),
+    "RX 7700S": (7200, 6500, 6500, 5900),
+    "RX 7600S": (6300, 5700, 5800, 5200),
+    "RX 7600M XT": (7500, 6800, 6800, 6200),
 }
 
 HEADERS = {
@@ -79,6 +82,17 @@ HEADERS = {
     ),
     "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
 }
+
+NON_LAPTOP_WORDS = [
+    "placa de vídeo", "placa de video", "pc gamer", "computador", "desktop",
+    "monitor ", "cadeira", "fonte ", "gabinete", "water cooler", "teclado ", "mouse ",
+]
+LAPTOP_HINT_WORDS = [
+    "notebook", "laptop", "nitro", "predator", "helios", "tuf", "rog ", "strix",
+    "zephyrus", "vivobook", "v16", "avell", "storm", "ion ", "legion", "loq",
+    "ideapad", "alienware", "dell g15", "dell g16", "victus", "omen", "katana",
+    "cyborg", "aero x16", "gaming a16", "galaxy book", "nave estelar", "supernova",
+]
 
 logging.basicConfig(
     level=logging.INFO,
@@ -122,6 +136,11 @@ class Offer:
     hist_avg: Optional[float] = None
     qnc_diff_pct: Optional[float] = None
     all_stores_summary: str = ""
+    alt_stores: List[Dict[str, Any]] = field(default_factory=list)
+    cashback_pct: Optional[float] = None
+    net_cashback_price: Optional[float] = None
+    installment_str: str = ""
+    installment_total: Optional[float] = None
     is_promo_badge: bool = False
     is_refurbished: bool = False
     updated_at: str = ""
@@ -132,19 +151,84 @@ class Offer:
     effective_16gb: Optional[float] = None
     overnight_min: Optional[float] = None
     overnight_delta: Optional[float] = None
+    is_new_or_dropped: bool = False
     score: int = 0
     verdict: str = ""
     flags: List[str] = field(default_factory=list)
 
 
+@dataclass
+class CommunityDeal:
+    uid: str
+    source: str          # "Pelando" | "Boletando"
+    title: str
+    gpu: str
+    price: Optional[float]
+    store_name: str
+    temperature: str     # ex: "779°"
+    temp_num: int
+    posted_ago: str      # ex: "11 h" ou "27/11 10:15"
+    age_hours: float
+    coupon_hint: str
+    url: str
+
+
 # =============================================================================
 # UTILITARIOS DE PARSING E CLASSIFICACAO
 # =============================================================================
+def new_session() -> requests.Session:
+    s = requests.Session()
+    s.headers.update(HEADERS)
+    return s
+
+
+def is_laptop_title(title: str) -> bool:
+    lo = title.lower()
+    if any(bad in lo for bad in NON_LAPTOP_WORDS):
+        # Permite "+ mouse gratis" em bundle de notebook
+        if not lo.startswith("notebook") and "notebook gamer" not in lo:
+            return False
+    return any(good in lo for good in LAPTOP_HINT_WORDS)
+
+
+def canonical_store(name: str) -> str:
+    n = (name or "").strip()
+    lo = n.lower()
+    if "magazine" in lo or "magalu" in lo:
+        return "Magalu"
+    if "mercado livre" in lo or "mercadolivre" in lo:
+        return "Mercado Livre"
+    if "amazon" in lo:
+        return "Amazon"
+    if "kabum" in lo:
+        return "KaBuM!"
+    if "shopee" in lo:
+        return "Shopee"
+    if "acer" in lo:
+        return "Acer"
+    if "asus" in lo:
+        return "ASUS"
+    if "avell" in lo:
+        return "Avell"
+    if "lenovo" in lo:
+        return "Lenovo"
+    if "dell" in lo or "alienware" in lo:
+        return "Dell"
+    if "fast" in lo:
+        return "Fast Shop"
+    if "casas bahia" in lo:
+        return "Casas Bahia"
+    if "nave" in lo:
+        return "NAVE"
+    return n or "Loja"
+
+
 def parse_brl(val: Any) -> Optional[float]:
     if val is None or val == "" or val is False:
         return None
     if isinstance(val, (int, float)):
-        return float(val) if val > 0 else None
+        v = float(val)
+        return v if 1500 <= v < 90000 else None
     s = str(val).strip()
     m = re.search(r"(\d{1,3}(?:\.\d{3})+(?:,\d{2})?|\d+(?:[.,]\d{1,2})?)", s)
     if not m:
@@ -160,7 +244,7 @@ def parse_brl(val: Any) -> Optional[float]:
             num = num.replace(".", "")
     try:
         v = float(num)
-        return v if v >= 1500 else None  # evita capturar valor de parcela
+        return v if 1500 <= v < 90000 else None
     except ValueError:
         return None
 
@@ -176,24 +260,51 @@ def normalize_gpu(text: str) -> Optional[str]:
     if not text:
         return None
     t = text.upper()
-    for g in ["RTX 5070 TI", "RTX 5070", "RTX 5060", "RTX 5050", "RTX 4070", "RTX 4060", "RX 7600M XT", "RX 7700S", "RX 7600S"]:
-        pat = g.replace(" ", r"\s*")
+    # Exclui variantes Ti/Super/4080/4090/5080/5090 fora de 8 GB
+    for excl in ["RTX 5070 TI", "RTX 5080", "RTX 5090", "RTX 4080", "RTX 4090", "RTX 4050", "RTX 3050"]:
+        excl_pat = excl.replace(" ", r"[\s_-]*")
+        if re.search(rf"\b{excl_pat}\b", t):
+            return None
+    for g in ["RTX 5070", "RTX 5060", "RTX 5050", "RTX 4070", "RTX 4060", "RX 7600M XT", "RX 7700S", "RX 7600S"]:
+        pat = g.replace(" ", r"[\s_-]*")
         if re.search(rf"\b{pat}\b", t):
-            if g == "RTX 5070 TI":
-                return None  # 12 GB VRAM, fora do escopo 8 GB
             return g
     return None
+
+
+def extract_sku_from_text(text: str) -> str:
+    m = re.search(
+        r"\b("
+        r"ANV1[56]-[A-Z0-9]{2,4}-[A-Z0-9]{3,5}|"
+        r"PHN16-\d{2}-[A-Z0-9]{3,5}|"
+        r"FX\d{3}[A-Z]{2,3}-[A-Z0-9]{4,6}|"
+        r"FA\d{3}[A-Z]{2,3}-[A-Z0-9]{4,6}|"
+        r"G61[45][A-Z]{2,3}-[A-Z0-9]{4,6}|"
+        r"V3607[A-Z]{2}-[A-Z0-9]{4,6}|"
+        r"NP\d{3}[A-Z]{3}-[A-Z0-9]{4,6}|"
+        r"GM\d[A-Z0-9]{4,6}|"
+        r"83[A-Z0-9]{8}|"
+        r"MN\d{6}"
+        r")\b",
+        text,
+        re.I,
+    )
+    return m.group(1).upper() if m else ""
 
 
 def estimate_tgp(title: str, gpu: str, adapter_w: Optional[int]) -> Tuple[Optional[int], str]:
     t = title.lower()
     if "cyborg" in t:
         return 55, "Capado 55 W (chassi fino / 1 fan)"
-    if "loq-e" in t or "essential" in t or "15irx11" in t or "15iax9e" in t:
+    if "loq-e" in t or "essential" in t or "15irx11" in t or "15iax9e" in t or "83ux" in t:
         return 65, "Capado 65 W (linha LOQ Essential)"
     if "storm 560" in t or "storm 550" in t or "storm 570" in t or "ion a70" in t or "ion a65" in t or "ion a52" in t:
         return 115, "Full Power 115 W (oficial Avell)"
-    if "tuf" in t and ("f16" in t or "fx608" in t or "a16" in t):
+    if "fa617nt" in t or "rx 7700s" in t:
+        return 120, "Até 120 W SmartShift (RX 7700S)"
+    if "fa617ns" in t or "rx 7600s" in t:
+        return 95, "Até 95 W SmartShift (RX 7600S)"
+    if "tuf" in t and ("f16" in t or "fx608" in t or "a16" in t or "fa608" in t):
         return 115, "Full Power 115 W (100+15 W)"
     if "tuf" in t and ("f15" in t or "a15" in t or "fx507" in t):
         return 140 if gpu == "RTX 4060" else 115, "Full Power TUF"
@@ -201,7 +312,7 @@ def estimate_tgp(title: str, gpu: str, adapter_w: Optional[int]) -> Tuple[Option
         return 115 if "50" in gpu else 140, "Full Power ROG Boost"
     if "legion" in t:
         return 115 if "50" in gpu else 140, "Full Power Legion"
-    if "predator" in t or "helios" in t:
+    if "predator" in t or "helios" in t or "phn16" in t:
         return 115 if "50" in gpu else 140, "Full Power Predator"
     if "loq" in t and "15irx10" in t:
         return 100, "100 W oficial (PSREF)"
@@ -209,7 +320,7 @@ def estimate_tgp(title: str, gpu: str, adapter_w: Optional[int]) -> Tuple[Option
         return 115, "115 W (LOQ tradicional)"
     if "loq" in t:
         return 100, "Est. 100 W (confirmar se não é LOQ-e 65 W)"
-    if "v16" in t and "asus" in t or "v3607" in t:
+    if ("v16" in t and "asus" in t) or "v3607" in t:
         return 75, "Limitado até 75 W (50–65 W sustentado)"
     if "nitro v16" in t or "anv16" in t:
         return 75, "75 W (até 85 W Boost; fonte 135 W)"
@@ -229,8 +340,8 @@ def estimate_tgp(title: str, gpu: str, adapter_w: Optional[int]) -> Tuple[Option
         return 90, "Até 90 W (ultrafino; ruim p/ Linux)"
     if "katana" in t:
         return 105, "105 W (MSI Katana)"
-    if "estelar" in t or "gm6ix0x" in t or "nave" in t:
-        return 115, "115 W (NAVE)"
+    if "estelar" in t or "gm6ix" in t or "supernova" in t or "nave" in t:
+        return 115, "115 W+ (NAVE)"
     if "victus 15" in t:
         return 75, "75 W (HP Victus 15)"
     if "victus 16" in t:
@@ -258,14 +369,15 @@ def normalize_key(brand: str, title: str, sku: str) -> str:
 
 
 # =============================================================================
-# COLETOR 1: QUE NOTEBOOK COMPRAR (WP REST API)
+# COLETOR 1: QUE NOTEBOOK COMPRAR (WP REST API — MULTI-LOJAS, CASHBACK, PARCELAS)
 # =============================================================================
-def fetch_qnc(session: requests.Session) -> List[Offer]:
+def fetch_qnc() -> List[Offer]:
+    session = new_session()
     offers: List[Offer] = []
     seen_ids = set()
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
 
-    for gpu_query in TARGET_GPUS:
+    for gpu_query in QNC_QUERIES:
         page = 1
         while page <= 3:
             url = (
@@ -274,7 +386,7 @@ def fetch_qnc(session: requests.Session) -> List[Offer]:
             )
             try:
                 r = session.get(url, timeout=20)
-                if r.status_code == 400:  # past last page
+                if r.status_code == 400:
                     break
                 r.raise_for_status()
                 items = r.json()
@@ -298,7 +410,6 @@ def fetch_qnc(session: requests.Session) -> List[Offer]:
                 if not gpu or gpu not in TARGET_GPUS:
                     continue
 
-                # Garante 8 GB VRAM
                 try:
                     vram_gb = int(float(acf.get("spec_gpu_memory_capacity") or 8))
                 except (ValueError, TypeError):
@@ -309,14 +420,15 @@ def fetch_qnc(session: requests.Session) -> List[Offer]:
                 seen_ids.add(nid)
                 title = html.unescape(it.get("title", {}).get("rendered", "")).strip()
                 brand = str(acf.get("spec_laptop_manufacturer") or "").strip()
-                sku = str(acf.get("spec_laptop_model") or "").strip()
+                sku = str(acf.get("spec_laptop_model") or "").strip() or extract_sku_from_text(title)
                 vram_type = str(acf.get("spec_gpu_memory_type") or ("GDDR7" if "50" in gpu else "GDDR6")).strip()
-
                 cpu = f"{acf.get('spec_cpu_family', '')} {acf.get('spec_cpu_model', '')}".strip()
+
                 try:
                     ram_gb = int(float(acf.get("spec_ram_installed_capacity") or 0)) or None
                 except (ValueError, TypeError):
                     ram_gb = None
+
                 onboard = str(acf.get("spec_ram_onboard_installed_capacity") or "").strip()
                 s1_raw = str(acf.get("spec_ram_slot_1_installed_capacity") or "").strip()
                 s2_raw = str(acf.get("spec_ram_slot_2_installed_capacity") or "").strip()
@@ -358,6 +470,7 @@ def fetch_qnc(session: requests.Session) -> List[Offer]:
                 elif st1 != "none" or st2 != "none" or has_onb:
                     parts_ram.append("0 livres")
                 ram_layout = " + ".join(parts_ram) if parts_ram else ""
+
                 try:
                     ssd_gb = int(float(acf.get("spec_storage_installed_capacity") or 0)) or None
                 except (ValueError, TypeError):
@@ -367,15 +480,12 @@ def fetch_qnc(session: requests.Session) -> List[Offer]:
                 disp_res = str(acf.get("spec_display_resolution") or "").split("(")[0].strip()
                 disp_hz = str(acf.get("spec_display_refresh_rate") or "").strip()
                 disp_srgb = str(acf.get("spec_display_srgb") or "").strip()
-                screen_parts = []
-                if disp_sz:
-                    screen_parts.append(f'{disp_sz}"')
-                if disp_res:
-                    screen_parts.append(disp_res)
-                if disp_hz:
-                    screen_parts.append(f"{disp_hz} Hz")
-                if disp_srgb and disp_srgb != "0":
-                    screen_parts.append(f"{disp_srgb}% sRGB")
+                screen_parts = [p for p in [
+                    f'{disp_sz}"' if disp_sz else "",
+                    disp_res,
+                    f"{disp_hz} Hz" if disp_hz else "",
+                    f"{disp_srgb}% sRGB" if disp_srgb and disp_srgb != "0" else "",
+                ] if p]
                 screen = " ".join(screen_parts)
 
                 os_name = str(acf.get("spec_laptop_operating_system") or "").strip()
@@ -396,10 +506,6 @@ def fetch_qnc(session: requests.Session) -> List[Offer]:
 
                 p_low = parse_brl(acf.get("sale_lowest-price"))
                 p_nocoup = parse_brl(acf.get("sale_lowest-price_without-discounts"))
-                if p_low is not None and p_low >= 90000:
-                    p_low = None
-                if p_nocoup is not None and p_nocoup >= 90000:
-                    p_nocoup = None
                 if p_low is None and p_nocoup is not None:
                     p_low = p_nocoup
 
@@ -417,13 +523,43 @@ def fetch_qnc(session: requests.Session) -> List[Offer]:
                         coupon_info = coupon_code
 
                 raw_store = acf.get("sale_store-name")
-                store_name = str(raw_store or "").strip() if raw_store is not False else ""
-                if store_name.lower() in ("false", "none"):
+                raw_store_s = str(raw_store or "").strip() if raw_store is not False else ""
+                if raw_store_s.lower() in ("false", "none", ""):
+                    in_stock = False
                     store_name = ""
+                else:
+                    store_name = canonical_store(raw_store_s)
+
                 store_url = str(acf.get("sale_store_url") or it.get("link") or "").strip()
                 qnc_url = str(it.get("link") or "").strip()
-                if not store_name:
-                    in_stock = False
+
+                # Cashback e parcelamento
+                cashback_pct = None
+                net_cb = None
+                if str(acf.get("sale_has-cashback") or "").strip().lower() == "sim" and p_low:
+                    try:
+                        cbv = float(str(acf.get("sale_cashback-max-value") or "0").replace(",", "."))
+                        if 0 < cbv <= 40:
+                            cashback_pct = cbv
+                            net_cb = round(p_low * (1.0 - cbv / 100.0), 2)
+                        elif cbv > 40:
+                            net_cb = round(p_low - cbv, 2)
+                    except ValueError:
+                        pass
+
+                inst_str = ""
+                inst_tot = None
+                try:
+                    iqty = int(float(acf.get("sale_installments-qty") or 0))
+                    ival = float(str(acf.get("sale_installments-value") or 0).replace(",", "."))
+                    itot = float(str(acf.get("sale_installments-total-price") or 0).replace(",", "."))
+                    if iqty >= 2 and ival >= 150:
+                        calc_tot = itot if (p_low and itot >= p_low * 0.75) else (iqty * ival)
+                        if calc_tot < 90000:
+                            inst_tot = round(calc_tot, 2)
+                            inst_str = f"{iqty}x R$ {ival:,.0f}".replace(",", ".") + f" ({fmt_brl(inst_tot)})"
+                except (ValueError, TypeError):
+                    pass
 
                 # Historico do QNC
                 hist_min = None
@@ -431,7 +567,7 @@ def fetch_qnc(session: requests.Session) -> List[Offer]:
                 raw_hist = acf.get("sale_price_history")
                 if isinstance(raw_hist, str) and raw_hist.startswith("["):
                     try:
-                        pts = [float(p["y"]) for p in json.loads(raw_hist) if p.get("y") is not None and float(p["y"]) >= 1500]
+                        pts = [float(p["y"]) for p in json.loads(raw_hist) if p.get("y") is not None and 1500 <= float(p["y"]) < 90000]
                         if pts:
                             hist_min = min(pts)
                             hist_avg = round(sum(pts) / len(pts), 2)
@@ -446,22 +582,24 @@ def fetch_qnc(session: requests.Session) -> List[Offer]:
                 except (ValueError, TypeError):
                     pass
 
-                # Outras lojas (sale_price_allstores)
-                all_stores_txt = []
+                # Multi-lojas estruturadas (sale_price_allstores)
+                alt_stores: List[Dict[str, Any]] = []
+                all_stores_txt: List[str] = []
                 raw_all = acf.get("sale_price_allstores")
                 if isinstance(raw_all, str) and raw_all.startswith("{"):
                     try:
                         stores_obj = json.loads(raw_all).get("stores", [])
-                        parsed_stores = []
                         for st in stores_obj:
                             sp = parse_brl(st.get("lowest_price"))
-                            sn = st.get("store_name", "")
-                            sc = st.get("coupon_code", "") if str(st.get("has_coupon", "")).lower() == "sim" else ""
-                            if sp and sn:
-                                parsed_stores.append((sp, sn, sc))
-                        parsed_stores.sort(key=lambda x: x[0])
-                        for sp, sn, sc in parsed_stores[:4]:
-                            lbl = f"{sn}: {fmt_brl(sp)}" + (f" ({sc})" if sc else "")
+                            sn_raw = str(st.get("store_name") or "").strip()
+                            surl = str(st.get("store_url") or "").strip()
+                            sc = str(st.get("coupon_code") or "").strip() if str(st.get("has_coupon", "")).lower() == "sim" else ""
+                            if sp and sn_raw:
+                                sn = canonical_store(sn_raw)
+                                alt_stores.append({"store": sn, "price": sp, "url": surl, "coupon": sc})
+                        alt_stores.sort(key=lambda x: x["price"])
+                        for entry in alt_stores[:4]:
+                            lbl = f"{entry['store']}: {fmt_brl(entry['price'])}" + (f" ({entry['coupon']})" if entry["coupon"] else "")
                             all_stores_txt.append(lbl)
                     except Exception:
                         pass
@@ -500,6 +638,11 @@ def fetch_qnc(session: requests.Session) -> List[Offer]:
                         hist_avg=hist_avg,
                         qnc_diff_pct=qnc_diff_pct,
                         all_stores_summary=" | ".join(all_stores_txt),
+                        alt_stores=alt_stores,
+                        cashback_pct=cashback_pct,
+                        net_cashback_price=net_cb,
+                        installment_str=inst_str,
+                        installment_total=inst_tot,
                         is_promo_badge=(qnc_diff_pct is not None and qnc_diff_pct <= -5.0),
                         is_refurbished=is_refurb,
                         updated_at=updated_qnc,
@@ -512,7 +655,6 @@ def fetch_qnc(session: requests.Session) -> List[Offer]:
             if page >= total_pages:
                 break
             page += 1
-            time.sleep(0.25)
 
     log.info("QNC: %d notebooks 8 GB VRAM coletados (%d em estoque).", len(offers), sum(o.in_stock for o in offers))
     return offers
@@ -521,7 +663,8 @@ def fetch_qnc(session: requests.Session) -> List[Offer]:
 # =============================================================================
 # COLETOR 2: AVELL OFICIAL (/notebooks/gamer e /notebooks/ion)
 # =============================================================================
-def fetch_avell(session: requests.Session) -> List[Offer]:
+def fetch_avell() -> List[Offer]:
+    session = new_session()
     offers: List[Offer] = []
     seen = set()
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -554,10 +697,8 @@ def fetch_avell(session: requests.Session) -> List[Offer]:
             seen.add(full_url)
             p_pix = min(prices)
 
-            # Nome limpo
             m_name = re.search(r"(Avell\s+(?:STORM|ION)\s+[A-Z0-9]+)", txt, re.I)
             model_name = m_name.group(1) if m_name else href.strip("/").replace("-", " ").title()
-
             m_cpu = re.search(
                 r"(Intel\s+(?:Core\s+)?(?:Ultra\s+\d|i[579])[\s-]*\d{3,5}[A-Z]*|Amd\s+Ryzen\s+\d\s+\d{3,4}[A-Z]*)",
                 txt,
@@ -587,7 +728,7 @@ def fetch_avell(session: requests.Session) -> List[Offer]:
                     vram_gb=8,
                     vram_type=vram_type,
                     cpu=cpu,
-                    ram_gb=8,  # configuracao base de entrada na Avell (expansivel; conferir no carrinho)
+                    ram_gb=8,
                     ram_soldered=False,
                     ssd_gb=512,
                     screen=screen,
@@ -600,7 +741,7 @@ def fetch_avell(session: requests.Session) -> List[Offer]:
                     price_no_coupon=p_pix,
                     coupon_code=coupon_code,
                     coupon_info=coupon_info,
-                    store_name="Avell Oficial",
+                    store_name="Avell",
                     url=full_url,
                     is_promo_badge=is_bf,
                     updated_at=now_str,
@@ -615,9 +756,10 @@ def fetch_avell(session: requests.Session) -> List[Offer]:
 
 
 # =============================================================================
-# COLETOR 3: BENCHPROMOS (/notebooks paginas 1..5)
+# COLETOR 3: BENCHPROMOS (/notebooks paginas 1..8)
 # =============================================================================
-def fetch_benchpromos(session: requests.Session, max_pages: int = 5) -> List[Offer]:
+def fetch_benchpromos(max_pages: int = 8) -> List[Offer]:
+    session = new_session()
     offers: List[Offer] = []
     seen = set()
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -632,6 +774,7 @@ def fetch_benchpromos(session: requests.Session, max_pages: int = 5) -> List[Off
             log.warning("BenchPromos erro pag %d: %s", page, e)
             break
 
+        page_hits = 0
         for a in soup.find_all("a", href=True):
             href = a["href"]
             if not href.startswith("/notebooks/") or len(href) < 18:
@@ -648,16 +791,14 @@ def fetch_benchpromos(session: requests.Session, max_pages: int = 5) -> List[Off
             if not prices:
                 continue
             seen.add(full_url)
+            page_hits += 1
             p_pix = min(prices)
 
-            # Extrai loja ("Menor preço via Loja")
             m_store = re.search(r"Menor\s+preço\s+via\s+([A-Za-zÀ-ÿ0-9 !]+?)(?:\s+R\$|$)", txt, re.I)
-            store_name = m_store.group(1).strip() if m_store else "BenchPromos"
+            store_name = canonical_store(m_store.group(1).strip()) if m_store else "BenchPromos"
 
-            # Limpa titulo
             clean = re.sub(r"^(?:EM\s+PROMOÇÃO|TESTADO\s+NO\s+CANAL|\s)+", "", txt, flags=re.I)
             clean = re.split(r"Menor\s+preço|TESTADO\s+NO\s+CANAL", clean, maxsplit=1, flags=re.I)[0].strip()
-            # BenchPromos frequentemente duplica o titulo no card
             half = len(clean) // 2
             if half > 20 and clean[:half].strip() == clean[half:].strip():
                 clean = clean[:half].strip()
@@ -672,7 +813,7 @@ def fetch_benchpromos(session: requests.Session, max_pages: int = 5) -> List[Off
 
             os_name = "Linux" if "linux" in clean.lower() else ("Windows 11" if "windows" in clean.lower() else "")
             brand = ""
-            for b in ["Acer", "ASUS", "Avell", "Lenovo", "Dell", "Alienware", "Gigabyte", "MSI", "Samsung", "HP", "Predator"]:
+            for b in ["Acer", "ASUS", "Avell", "Lenovo", "Dell", "Alienware", "Gigabyte", "MSI", "Samsung", "HP", "Predator", "NAVE"]:
                 if b.lower() in clean.lower():
                     brand = "Acer" if b == "Predator" else ("Dell" if b == "Alienware" else b)
                     break
@@ -680,14 +821,7 @@ def fetch_benchpromos(session: requests.Session, max_pages: int = 5) -> List[Off
             tgp_w, tgp_note = estimate_tgp(clean, gpu, None)
             is_promo = "EM PROMOÇÃO" in txt.upper()
             vram_type = "GDDR7" if "50" in gpu else "GDDR6"
-
-            # Extrai SKU conhecido do titulo para deduplicar com QNC
-            m_sku = re.search(
-                r"\b([A-Z]{2,5}\d{2,4}-[A-Z0-9]{2,5}-[A-Z0-9]{2,5}|FX\d{3}[A-Z]{2,3}-[A-Z0-9]{4,6}|V3607[A-Z]{2}-[A-Z0-9]{4,6}|NP\d{3}[A-Z]{3}-[A-Z0-9]{4,6}|GM\d[A-Z0-9]{4,6}|83[A-Z0-9]{8})\b",
-                clean,
-                re.I,
-            )
-            extracted_sku = m_sku.group(1).upper() if m_sku else ""
+            extracted_sku = extract_sku_from_text(clean)
             slug_hash = hashlib.md5(href.encode("utf-8")).hexdigest()[:12]
 
             offers.append(
@@ -721,14 +855,453 @@ def fetch_benchpromos(session: requests.Session, max_pages: int = 5) -> List[Off
                     updated_at=now_str,
                 )
             )
-        time.sleep(0.2)
+        if page >= 4 and page_hits == 0:
+            break
 
     log.info("BenchPromos: %d notebooks 8 GB VRAM coletados.", len(offers))
     return offers
 
 
 # =============================================================================
-# AVALIACAO DE PROMOCOES + MERGE COM HISTORICO DA MADRUGADA
+# COLETOR 4: ACER STORE OFICIAL (VTEX PUBLIC API)
+# =============================================================================
+def fetch_acer_vtex() -> List[Offer]:
+    session = new_session()
+    offers: List[Offer] = []
+    seen = set()
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    for q in ["RTX 5060", "RTX 5050", "RTX 4060", "RTX 5070", "RTX 4070"]:
+        url = f"https://br-store.acer.com/api/catalog_system/pub/products/search/?ft={quote(q)}&_from=0&_to=24"
+        try:
+            r = session.get(url, timeout=15)
+            if r.status_code not in (200, 206):
+                continue
+            products = r.json()
+        except Exception as e:
+            log.warning("Acer VTEX erro em '%s': %s", q, e)
+            continue
+
+        for p in products:
+            pid = str(p.get("productId") or "")
+            if not pid or pid in seen:
+                continue
+            items = p.get("items") or []
+            if not items:
+                continue
+            pname = str(items[0].get("name") or p.get("productTitle") or p.get("productName") or "").strip()
+            link = str(p.get("link") or "").strip()
+            gpu_spec = " ".join(p.get("Gráfico") or [])
+            blob = f"{pname} {gpu_spec} {link}"
+            if not is_laptop_title(blob):
+                continue
+            gpu = normalize_gpu(blob)
+            if not gpu or gpu not in TARGET_GPUS:
+                continue
+
+            comm = ((items[0].get("sellers") or [{}])[0]).get("commertialOffer") or {}
+            avail_qty = int(comm.get("AvailableQuantity") or 0)
+            raw_price = parse_brl(comm.get("Price"))
+            if avail_qty <= 0 or raw_price is None:
+                continue
+            seen.add(pid)
+
+            # Na Acer Store BR o Pix padrao tem 12-15% de desconto sobre o preco parcelado VTEX
+            pix_est = round(raw_price * 0.85, 2)
+            sku = extract_sku_from_text(blob) or str(p.get("productReference") or "").strip()
+            m_ram = re.search(r"[-_ ](\d{1,2})gb", link.lower())
+            ram_gb = int(m_ram.group(1)) if m_ram and int(m_ram.group(1)) in (8, 16, 24, 32, 64) else None
+            os_name = "Linux" if any(x in link.lower() for x in ["linux", "agpos", "gutta"]) else "Windows 11"
+            tgp_w, tgp_note = estimate_tgp(blob, gpu, None)
+
+            offers.append(
+                Offer(
+                    uid=f"acer_{pid}",
+                    source="Acer Store API",
+                    brand="Acer",
+                    title=f"{pname} ({sku})" if sku and sku not in pname else pname,
+                    sku=sku,
+                    gpu=gpu,
+                    vram_gb=8,
+                    vram_type="GDDR7" if "50" in gpu else "GDDR6",
+                    cpu="",
+                    ram_gb=ram_gb,
+                    ram_soldered=False,
+                    ssd_gb=512,
+                    screen="",
+                    os_name=os_name,
+                    tgp_w=tgp_w,
+                    tgp_note=tgp_note,
+                    adapter_w=None,
+                    in_stock=True,
+                    price_pix=pix_est,
+                    price_no_coupon=raw_price,
+                    coupon_code="BLACKACER12",
+                    coupon_info="Testar BLACKACER12 / ACERBF",
+                    store_name="Acer",
+                    url=link,
+                    updated_at=now_str,
+                )
+            )
+
+    log.info("Acer VTEX API: %d notebooks em estoque coletados.", len(offers))
+    return offers
+
+
+# =============================================================================
+# COLETOR 5: LOJA OFICIAL ASUS BRASIL (SSR SEARCH)
+# =============================================================================
+def fetch_asus_store() -> List[Offer]:
+    session = new_session()
+    offers: List[Offer] = []
+    seen = set()
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    for q in ["RTX 5060", "RTX 5050", "RTX 4060", "RTX 5070"]:
+        url = f"https://br.store.asus.com/catalogsearch/result/?q={quote(q)}"
+        try:
+            r = session.get(url, timeout=15)
+            if not r.ok:
+                continue
+            soup = BeautifulSoup(r.text, "lxml")
+        except Exception as e:
+            log.warning("ASUS Store erro em '%s': %s", q, e)
+            continue
+
+        for li in soup.select("li.product-item, div.product-item-info"):
+            a = li.select_one("a.product-item-link")
+            if not a:
+                continue
+            href = (a.get("href") or "").strip()
+            if not href or href in seen:
+                continue
+            title = " ".join(a.get_text(" ", strip=True).split())
+            blob = f"{title} {href}"
+            if not is_laptop_title(blob):
+                continue
+            gpu = normalize_gpu(blob)
+            if not gpu or gpu not in TARGET_GPUS:
+                continue
+            txt = " ".join(li.get_text(" ", strip=True).split())
+            if "esgotado" in txt.lower() or "indispon" in txt.lower():
+                continue
+            prices = [parse_brl(p) for p in re.findall(r"R\$\s*[\d\.]+,\d{2}", txt)]
+            prices = [p for p in prices if p is not None and p >= 3500]
+            if not prices:
+                continue
+            seen.add(href)
+            p_pix = min(prices)
+
+            sku = extract_sku_from_text(href.replace(".html", "").upper()) or extract_sku_from_text(title)
+            m_ram = re.search(r"\b(8|16|24|32|64)\s*GB\b", title, re.I)
+            ram_gb = int(m_ram.group(1)) if m_ram else None
+            os_name = "Linux" if ("keepos" in blob.lower() or "linux" in blob.lower()) else "Windows 11"
+            tgp_w, tgp_note = estimate_tgp(blob, gpu, None)
+
+            offers.append(
+                Offer(
+                    uid=f"asus_{hashlib.md5(href.encode()).hexdigest()[:12]}",
+                    source="Loja ASUS BR",
+                    brand="ASUS",
+                    title=f"{title} ({sku})" if sku and sku not in title else title,
+                    sku=sku,
+                    gpu=gpu,
+                    vram_gb=8,
+                    vram_type="GDDR7" if "50" in gpu else "GDDR6",
+                    cpu="",
+                    ram_gb=ram_gb,
+                    ram_soldered=False,
+                    ssd_gb=512,
+                    screen="",
+                    os_name=os_name,
+                    tgp_w=tgp_w,
+                    tgp_note=tgp_note,
+                    adapter_w=None,
+                    in_stock=True,
+                    price_pix=p_pix,
+                    price_no_coupon=max(prices),
+                    coupon_code="A5US",
+                    coupon_info="Testar A5US (-5%)",
+                    store_name="ASUS",
+                    url=href,
+                    updated_at=now_str,
+                )
+            )
+
+    log.info("Loja ASUS BR: %d notebooks em estoque coletados.", len(offers))
+    return offers
+
+
+# =============================================================================
+# COLETOR 6: NAVE OFICIAL (SHOPIFY products.json)
+# =============================================================================
+def fetch_nave_shopify() -> List[Offer]:
+    session = new_session()
+    offers: List[Offer] = []
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    try:
+        r = session.get("https://navegamer.com.br/products.json?limit=50", timeout=15)
+        r.raise_for_status()
+        products = r.json().get("products", [])
+    except Exception as e:
+        log.warning("NAVE Shopify erro: %s", e)
+        return offers
+
+    for p in products:
+        title = str(p.get("title") or "").strip()
+        handle = str(p.get("handle") or "").strip()
+        if "notebook" not in title.lower():
+            continue
+        gpu = normalize_gpu(f"{title} {handle}")
+        if not gpu or gpu not in TARGET_GPUS:
+            continue
+        variants = [v for v in (p.get("variants") or []) if v.get("available")]
+        if not variants:
+            continue
+        prices = [parse_brl(v.get("price")) for v in variants]
+        prices = [pr for pr in prices if pr is not None]
+        if not prices:
+            continue
+        p_pix = min(prices)
+        sku = extract_sku_from_text(f"{title} {handle}")
+        tgp_w, tgp_note = estimate_tgp(title, gpu, None)
+
+        offers.append(
+            Offer(
+                uid=f"nave_{p.get('id')}",
+                source="NAVE Oficial",
+                brand="NAVE",
+                title=title,
+                sku=sku,
+                gpu=gpu,
+                vram_gb=8,
+                vram_type="GDDR7" if "50" in gpu else "GDDR6",
+                cpu="Intel Core HX" if "hx" in title.lower() else "",
+                ram_gb=16,
+                ram_soldered=False,
+                ssd_gb=512,
+                screen='16" QHD+ 240 Hz' if "240hz" in title.lower() else "",
+                os_name="Windows 11 / Linux",
+                tgp_w=tgp_w,
+                tgp_note=tgp_note,
+                adapter_w=None,
+                in_stock=True,
+                price_pix=p_pix,
+                price_no_coupon=p_pix,
+                coupon_code="",
+                coupon_info="",
+                store_name="NAVE",
+                url=f"https://navegamer.com.br/products/{handle}",
+                updated_at=now_str,
+            )
+        )
+
+    log.info("NAVE Oficial: %d notebooks 8 GB VRAM coletados.", len(offers))
+    return offers
+
+
+# =============================================================================
+# COLETOR 7 & 8: RADAR DA COMUNIDADE (PELANDO + BOLETANDO)
+# =============================================================================
+def _parse_pelando_age_hours(age_str: str) -> float:
+    s = age_str.lower().strip()
+    m = re.search(r"(\d+)", s)
+    n = int(m.group(1)) if m else 99
+    if "seg" in s or "agora" in s:
+        return 0.05
+    if "min" in s:
+        return n / 60.0
+    if "h" in s:
+        return float(n)
+    if "dia" in s:
+        return n * 24.0
+    return 999.0
+
+
+def fetch_pelando() -> List[CommunityDeal]:
+    session = new_session()
+    deals: List[CommunityDeal] = []
+    seen = set()
+
+    queries = [
+        "notebook rtx 5060",
+        "notebook rtx 5050",
+        "notebook rtx 4060",
+        "notebook rtx 4070",
+        "notebook rtx 5070",
+        "notebook rx 7600",
+        "notebook rx 7700",
+    ]
+    for q in queries:
+        url = f"https://www.pelando.com.br/busca/{quote(q)}"
+        try:
+            r = session.get(url, timeout=14)
+            if not r.ok:
+                continue
+            raw_html = r.content.decode("utf-8", errors="ignore")
+            soup = BeautifulSoup(raw_html, "lxml")
+        except Exception as e:
+            log.warning("Pelando erro em '%s': %s", q, e)
+            continue
+
+        for card in soup.select("div[class*='_deal-card_']"):
+            d_links = card.select("a[href*='/d/']")
+            if not d_links:
+                continue
+            best_a = max(d_links, key=lambda el: len(el.get_text(" ", strip=True)))
+            href = urljoin("https://www.pelando.com.br", best_a.get("href") or d_links[0].get("href", ""))
+            if href in seen:
+                continue
+            parts = [p.strip() for p in card.get_text("\n", strip=True).splitlines() if p.strip()]
+            joined = " | ".join(parts)
+            if re.search(r"\b(expirada|encerrada|esgotad[ao])\b", joined, re.I):
+                continue
+
+            title = best_a.get_text(" ", strip=True)
+            if len(title) < 10 and parts:
+                title = parts[0]
+            if not is_laptop_title(title):
+                continue
+            gpu = normalize_gpu(title)
+            if not gpu:
+                continue
+
+            # Idade (ex: "11 h", "35 min", "2 dias")
+            m_age = re.search(r"\b(\d+\s*(?:min(?:uto)?s?|h(?:ora)?s?|dias?))\b", joined, re.I)
+            age_str = m_age.group(1) if m_age else "recente"
+            age_h = _parse_pelando_age_hours(age_str)
+            if age_h > 96:  # apenas ultimos 4 dias
+                continue
+
+            # Preco apos "R$"
+            m_price = re.search(r"R\$\s*\|?\s*([\d\.]+(?:,\d{2})?)", joined)
+            price = parse_brl(m_price.group(1)) if m_price else None
+            if price is None:
+                continue
+
+            # Loja apos "Vendido por"
+            m_store = re.search(r"Vendido\s+por\s*\|?\s*([^|]+)", joined, re.I)
+            store = canonical_store(m_store.group(1).strip()) if m_store else "Pelando"
+
+            # Temperatura (ex: "779°")
+            m_temp = re.search(r"(-?\d+)\s*°", joined)
+            temp_num = int(m_temp.group(1)) if m_temp else 0
+            temp_str = f"{temp_num}°" if m_temp else "—"
+            if temp_num < -20:
+                continue
+
+            seen.add(href)
+            deals.append(
+                CommunityDeal(
+                    uid=f"pel_{hashlib.md5(href.encode()).hexdigest()[:12]}",
+                    source="Pelando",
+                    title=title[:145],
+                    gpu=gpu,
+                    price=price,
+                    store_name=store,
+                    temperature=temp_str,
+                    temp_num=temp_num,
+                    posted_ago=age_str,
+                    age_hours=age_h,
+                    coupon_hint="Ver cupom/instruções no card Pelando",
+                    url=href,
+                )
+            )
+
+    log.info("Pelando: %d ofertas ativas recentes coletadas.", len(deals))
+    return deals
+
+
+def fetch_boletando(cache: Dict[str, Any]) -> List[CommunityDeal]:
+    session = new_session()
+    deals: List[CommunityDeal] = []
+    seen = set()
+    cutoff = datetime.now() - timedelta(days=4)
+
+    for q in ["notebook RTX 5060", "notebook RTX 5050", "notebook RTX 4060", "notebook RTX 5070"]:
+        url = f"https://boletando.com/wp-json/wp/v2/posts?search={quote(q)}&per_page=8"
+        try:
+            r = session.get(url, timeout=14)
+            if not r.ok:
+                continue
+            posts = r.json()
+        except Exception as e:
+            log.warning("Boletando erro em '%s': %s", q, e)
+            continue
+
+        for it in posts:
+            pid = str(it.get("id") or "")
+            if not pid or pid in seen:
+                continue
+            classes = " ".join(it.get("class_list") or []).lower()
+            if "encerrad" in classes or "expirad" in classes:
+                continue
+            dt_str = str(it.get("date") or "")
+            try:
+                dt = datetime.fromisoformat(dt_str)
+                if dt < cutoff:
+                    continue
+                age_h = max(0.1, (datetime.now() - dt).total_seconds() / 3600.0)
+                posted_lbl = dt.strftime("%d/%m %H:%M")
+            except Exception:
+                age_h = 24.0
+                posted_lbl = dt_str[:16]
+
+            title = html.unescape(it.get("title", {}).get("rendered", "")).strip()
+            if not is_laptop_title(title):
+                continue
+            gpu = normalize_gpu(title)
+            if not gpu:
+                continue
+            link = str(it.get("link") or "").strip()
+            if not link:
+                continue
+            seen.add(pid)
+
+            # Usa cache leve para evitar refetch do HTML do mesmo post a cada 30 min
+            cached = cache.get(pid)
+            if cached is None:
+                try:
+                    rp = session.get(link, timeout=10)
+                    raw_p = rp.text
+                    is_closed = bool(re.search(r"oferta\s+encerrada|promoção\s+encerrada|esgotad[ao]", raw_p[:25000], re.I))
+                    found_prices = [parse_brl(x) for x in re.findall(r"R\$\s*[\d\.]+(?:,\d{2})?", raw_p)]
+                    found_prices = [x for x in found_prices if x is not None and x >= 3500]
+                    p_val = min(found_prices) if found_prices else None
+                    m_cp = re.search(r"(?:cupom|código)[:\s]+([A-Z0-9_-]{4,18})", raw_p, re.I)
+                    cp_val = m_cp.group(1) if m_cp and m_cp.group(1).lower() not in ("encerrado", "aqui", "link") else ""
+                    cached = {"closed": is_closed, "price": p_val, "coupon": cp_val}
+                    cache[pid] = cached
+                except Exception:
+                    continue
+
+            if cached.get("closed") or not cached.get("price"):
+                continue
+
+            deals.append(
+                CommunityDeal(
+                    uid=f"bol_{pid}",
+                    source="Boletando",
+                    title=title[:145],
+                    gpu=gpu,
+                    price=float(cached["price"]),
+                    store_name="Boletando",
+                    temperature="Curadoria",
+                    temp_num=150,
+                    posted_ago=posted_lbl,
+                    age_hours=age_h,
+                    coupon_hint=f"Cupom: {cached['coupon']}" if cached.get("coupon") else "",
+                    url=link,
+                )
+            )
+
+    log.info("Boletando: %d ofertas ativas recentes coletadas.", len(deals))
+    return deals
+
+
+# =============================================================================
+# AVALIACAO DE PROMOCOES + MERGE COM HISTORICO
 # =============================================================================
 def load_history() -> Dict[str, Any]:
     if HISTORY_JSON.exists():
@@ -736,23 +1309,74 @@ def load_history() -> Dict[str, Any]:
             return json.loads(HISTORY_JSON.read_text(encoding="utf-8"))
         except Exception as e:
             log.warning("Erro ao ler historico anterior: %s", e)
-    return {"runs": [], "items": {}}
+    return {"runs": [], "items": {}, "boletando_cache": {}, "notified": {}}
+
+
+def deduplicate_offers(offers: List[Offer]) -> List[Offer]:
+    """Deduplica ofertas entre todas as 6 fontes de catalogo mantendo ficha rica e menor preco."""
+    by_key: Dict[str, Offer] = {}
+    for o in offers:
+        if o.brand.lower() == "avell" and "avell.com.br/" in o.url.lower():
+            slug = o.url.lower().rstrip("/").split("avell.com.br/")[-1]
+            k = f"avell_url:{slug}"
+        elif o.sku and len(o.sku) >= 6:
+            k = f"sku:{re.sub(r'[^a-z0-9]', '', o.sku.lower())}:{o.gpu}"
+        elif "storm 550" in o.title.lower() and o.gpu == "RTX 5050":
+            k = "avell_url:storm-550-intel-i5-14450hx-rtx5050"
+        else:
+            k = f"{o.source}:{normalize_key(o.brand, o.title, o.sku)}:{o.gpu}"
+
+        cur = by_key.get(k)
+        if cur is None:
+            by_key[k] = o
+            continue
+
+        prefer_o = (o.source == "QueNotebookComprar" and cur.source != "QueNotebookComprar")
+        primary, secondary = (o, cur) if prefer_o else (cur, o)
+
+        # Registra a fonte secundaria como opcao de loja alternativa se tiver preco valido
+        if secondary.in_stock and secondary.price_pix is not None:
+            existing_stores = {s["store"] for s in primary.alt_stores}
+            if secondary.store_name and secondary.store_name not in existing_stores:
+                primary.alt_stores.append({
+                    "store": secondary.store_name,
+                    "price": secondary.price_pix,
+                    "url": secondary.url,
+                    "coupon": secondary.coupon_code,
+                })
+                primary.alt_stores.sort(key=lambda x: x["price"])
+
+            if not primary.in_stock or primary.price_pix is None or secondary.price_pix < primary.price_pix:
+                primary.price_pix = secondary.price_pix
+                primary.store_name = secondary.store_name
+                primary.url = secondary.url
+                if secondary.coupon_info:
+                    primary.coupon_code = secondary.coupon_code
+                    primary.coupon_info = secondary.coupon_info
+                primary.in_stock = True
+        if secondary.is_promo_badge:
+            primary.is_promo_badge = True
+        by_key[k] = primary
+    return list(by_key.values())
 
 
 def score_and_enrich(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> List[Offer]:
     hist_items = hist.setdefault("items", {})
+    has_prior_runs = len(hist.get("runs", [])) >= 1
+    now_dt = datetime.now()
 
     for o in offers:
-        # Custo efetivo com 16 GB+
-        if o.price_pix is not None:
+        base_price = o.net_cashback_price if (o.net_cashback_price and o.price_pix and o.net_cashback_price < o.price_pix) else o.price_pix
+        if base_price is not None:
             upg = UPGRADE_8GB_DDR5_COST if (o.ram_gb is not None and o.ram_gb < 16 and not o.ram_soldered) else 0.0
-            o.effective_16gb = round(o.price_pix + upg, 2)
+            o.effective_16gb = round(base_price + upg, 2)
         else:
             o.effective_16gb = None
 
-        # Atualiza historico da madrugada por UID
         rec = hist_items.get(o.uid)
+        is_brand_new = False
         if rec is None:
+            is_brand_new = has_prior_runs
             rec = {
                 "uid": o.uid,
                 "source": o.source,
@@ -781,17 +1405,24 @@ def score_and_enrich(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
                 rec["min_coupon"] = o.coupon_info
             if prev_price is not None and o.price_pix < prev_price - 1:
                 o.overnight_delta = round(o.price_pix - prev_price, 2)
+                o.is_new_or_dropped = True
             elif rec.get("first_price") is not None and o.price_pix < rec["first_price"] - 1:
                 o.overnight_delta = round(o.price_pix - rec["first_price"], 2)
+            # Se entrou no sistema nas ultimas 2 horas (apos a 1a rodada)
+            try:
+                fs_dt = datetime.strptime(rec.get("first_seen", run_ts), "%Y-%m-%d %H:%M")
+                if is_brand_new or (has_prior_runs and (now_dt - fs_dt).total_seconds() <= 7200 and rec.get("first_seen") != hist["runs"][0]["ts"]):
+                    o.is_new_or_dropped = True
+            except Exception:
+                pass
+
             rec["last_price"] = o.price_pix
             rec["last_seen"] = run_ts
             rec["title"] = o.title
             rec["history"].append({"ts": run_ts, "price": o.price_pix, "store": o.store_name, "coupon": o.coupon_code})
-            # Mantem ultimas 96 amostras (~48h)
             rec["history"] = rec["history"][-96:]
         o.overnight_min = rec.get("min_price")
 
-        # Classificacao / Score (0 a 100)
         flags: List[str] = []
         if not o.in_stock or o.effective_16gb is None:
             o.score = 0
@@ -804,6 +1435,8 @@ def score_and_enrich(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
         is_full_power = (o.tgp_w is not None and o.tgp_w >= 100)
         is_trapped = False
 
+        if o.is_new_or_dropped:
+            flags.append("🆕 NOVO / CAIU AGORA")
         if o.is_refurbished:
             flags.append("RECONDICIONADO")
             score -= 30
@@ -828,8 +1461,10 @@ def score_and_enrich(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
             flags.append("16 GB + 1 SLOT LIVRE")
         elif o.ram_free_slots and o.ram_free_slots >= 1:
             flags.append(f"{o.ram_free_slots} SLOT RAM LIVRE")
+        if o.cashback_pct and o.net_cashback_price:
+            flags.append(f"CASHBACK {o.cashback_pct:g}% (Líq. {fmt_brl(o.net_cashback_price)})")
+            score += 4
 
-        # Compara com faixas alvo
         th = DEAL_THRESHOLDS.get(o.gpu)
         if th:
             bom_fp, imp_fp, bom_lo, imp_lo = th
@@ -846,7 +1481,6 @@ def score_and_enrich(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
             else:
                 score -= 12
 
-        # Compara com historico QNC
         if o.hist_min is not None and o.price_pix is not None and o.price_pix <= o.hist_min * 1.01:
             score += 14
             flags.append("MENOR HISTÓRICO QNC")
@@ -859,12 +1493,11 @@ def score_and_enrich(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
 
         if o.overnight_delta is not None and o.overnight_delta < -50:
             score += 12
-            flags.append(f"CAIU {fmt_brl(abs(o.overnight_delta))} NA MADRUGADA")
+            flags.append(f"CAIU {fmt_brl(abs(o.overnight_delta))}")
 
         if o.is_promo_badge and "EM PROMOÇÃO" not in " ".join(flags):
             score += 5
             flags.append("EM PROMOÇÃO")
-
         if o.coupon_code:
             flags.append(f"CUPOM: {o.coupon_code}")
 
@@ -885,48 +1518,55 @@ def score_and_enrich(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
     return offers
 
 
-def deduplicate_offers(offers: List[Offer]) -> List[Offer]:
-    """Deduplica ofertas entre QNC, Avell e BenchPromos mantendo ficha rica e menor preco."""
-    by_key: Dict[str, Offer] = {}
+# =============================================================================
+# ALERTAS OPCIONAIS (TELEGRAM / DISCORD WEBHOOK)
+# =============================================================================
+def send_optional_alerts(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> None:
+    tg_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    tg_chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    discord_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    if not ((tg_token and tg_chat) or discord_url):
+        return
+
+    notified = hist.setdefault("notified", {})
+    alerts: List[Offer] = []
     for o in offers:
-        # Chave unificada: URL direta Avell ou SKU extraido + GPU; fallback por fonte+titulo
-        if o.brand.lower() == "avell" and "avell.com.br/" in o.url.lower():
-            slug = o.url.lower().rstrip("/").split("avell.com.br/")[-1]
-            k = f"avell_url:{slug}"
-        elif o.sku and len(o.sku) >= 6:
-            k = f"sku:{re.sub(r'[^a-z0-9]', '', o.sku.lower())}:{o.gpu}"
-        elif "storm 550" in o.title.lower() and o.gpu == "RTX 5050":
-            k = "avell_url:storm-550-intel-i5-14450hx-rtx5050"
-        else:
-            k = f"{o.source}:{normalize_key(o.brand, o.title, o.sku)}:{o.gpu}"
-
-        cur = by_key.get(k)
-        if cur is None:
-            by_key[k] = o
+        if not o.in_stock or o.price_pix is None:
             continue
+        if o.score >= 85 or (o.overnight_delta is not None and o.overnight_delta <= -300):
+            prev_notified_price = notified.get(o.uid)
+            if prev_notified_price is None or o.price_pix < prev_notified_price - 20:
+                alerts.append(o)
+                notified[o.uid] = o.price_pix
 
-        # Mescla: prioriza ficha completa do QNC, mas adota o menor preco e preserva promo badge
-        prefer_o = (o.source == "QueNotebookComprar" and cur.source != "QueNotebookComprar")
-        primary, secondary = (o, cur) if prefer_o else (cur, o)
-        if secondary.in_stock and secondary.price_pix is not None:
-            if not primary.in_stock or primary.price_pix is None or secondary.price_pix < primary.price_pix:
-                primary.price_pix = secondary.price_pix
-                primary.store_name = secondary.store_name
-                primary.url = secondary.url
-                if secondary.coupon_info:
-                    primary.coupon_code = secondary.coupon_code
-                    primary.coupon_info = secondary.coupon_info
-                primary.in_stock = True
-        if secondary.is_promo_badge:
-            primary.is_promo_badge = True
-        by_key[k] = primary
-    return list(by_key.values())
+    if not alerts:
+        return
+
+    alerts.sort(key=lambda x: (-x.score, x.effective_16gb or 999999))
+    lines = [f"🔥 Monitor Black Friday ({run_ts}) — {len(alerts)} destaque(s):"]
+    for o in alerts[:6]:
+        coup = f" | Cupom: {o.coupon_info}" if o.coupon_info else ""
+        lines.append(f"• [{o.gpu}] {o.title} — {fmt_brl(o.price_pix)} na {o.store_name}{coup}\n  {o.url}")
+    msg = "\n".join(lines)
+
+    try:
+        if tg_token and tg_chat:
+            requests.post(
+                f"https://api.telegram.org/bot{tg_token}/sendMessage",
+                json={"chat_id": tg_chat, "text": msg, "disable_web_page_preview": True},
+                timeout=10,
+            )
+        if discord_url:
+            requests.post(discord_url, json={"content": msg[:1950]}, timeout=10)
+        log.info("Alerta enviado para %d oferta(s).", len(alerts))
+    except Exception as e:
+        log.warning("Erro ao enviar alerta push: %s", e)
 
 
 # =============================================================================
 # PERSISTENCIA (JSON + CSV)
 # =============================================================================
-def save_history(hist: Dict[str, Any], offers: List[Offer], run_ts: str, duration_s: float) -> None:
+def save_history(hist: Dict[str, Any], offers: List[Offer], comm_deals: List[CommunityDeal], run_ts: str, duration_s: float) -> None:
     in_stock = [o for o in offers if o.in_stock and o.price_pix]
     top_deals = [o for o in in_stock if o.verdict in ("IMPERDÍVEL", "BOA PROMOÇÃO")]
     hist.setdefault("runs", []).append(
@@ -934,15 +1574,15 @@ def save_history(hist: Dict[str, Any], offers: List[Offer], run_ts: str, duratio
             "ts": run_ts,
             "total_collected": len(offers),
             "in_stock": len(in_stock),
+            "community_deals": len(comm_deals),
             "good_deals": len(top_deals),
             "duration_s": round(duration_s, 1),
         }
     )
-    hist["runs"] = hist["runs"][-200:]
+    hist["runs"] = hist["runs"][-240:]
     hist["last_run"] = run_ts
     HISTORY_JSON.write_text(json.dumps(hist, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Append CSV
     write_header = not HISTORY_CSV.exists()
     with HISTORY_CSV.open("a", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
@@ -962,9 +1602,9 @@ def save_history(hist: Dict[str, Any], offers: List[Offer], run_ts: str, duratio
 
 
 # =============================================================================
-# RELATORIOS PARA AS 6H DA MANHA (MARKDOWN + HTML INTERATIVO)
+# RELATORIOS (MARKDOWN + HTML INTERATIVO V2)
 # =============================================================================
-def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> None:
+def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist: Dict[str, Any], run_ts: str) -> None:
     in_stock = [o for o in offers if o.in_stock and o.price_pix is not None]
     in_stock.sort(key=lambda o: (-o.score, o.effective_16gb or 999999))
 
@@ -975,15 +1615,13 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
         [o for o in in_stock if o.ram_gb == 16 and (o.ram_free_slots or 0) >= 1],
         key=lambda o: (o.price_pix or 999999),
     )
-    quedas = [o for o in in_stock if o.overnight_delta is not None and o.overnight_delta < -50]
-    quedas.sort(key=lambda o: o.overnight_delta or 0)
+    quedas = sorted([o for o in in_stock if o.overnight_delta is not None and o.overnight_delta < -50], key=lambda o: o.overnight_delta or 0)
+    comm_sorted = sorted(comm_deals, key=lambda d: (d.price or 999999, -d.temp_num))
 
-    # Melhores oportunidades da madrugada inteira (mesmo se acabou estoque depois)
-    overnight_best = []
-    for rec in hist.get("items", {}).values():
-        mp = rec.get("min_price")
-        if mp is not None and mp <= 8500:
-            overnight_best.append(rec)
+    overnight_best = [
+        rec for rec in hist.get("items", {}).values()
+        if rec.get("min_price") is not None and rec["min_price"] <= 8500 and rec["min_price"] < 90000
+    ]
     overnight_best.sort(key=lambda r: r["min_price"])
 
     runs = hist.get("runs", [])
@@ -992,19 +1630,18 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
 
     # --- MARKDOWN ---
     md: List[str] = [
-        f"# Monitor Black Friday — Notebooks 8 GB VRAM",
-        f"",
-        f"- **Última atualização:** `{run_ts}`",
-        f"- **Rodadas registradas:** `{n_runs}` (desde `{first_run}`)",
-        f"- **Em estoque agora:** `{len(in_stock)}` ofertas | **Imperdíveis:** `{len(imperdiveis)}` | **Boas promoções:** `{len(boas)}` | **Abaixo de R$ 8.000:** `{len(abaixo_8k)}` | **16 GB + 1 slot livre:** `{len(ram16_free)}`",
-        f"",
+        "# Monitor Black Friday v2 — Notebooks 8 GB VRAM (8 Fontes)",
+        "",
+        f"- **Última atualização:** `{run_ts}` | **Rodadas:** `{n_runs}` (desde `{first_run}`)",
+        f"- **Catálogo em estoque:** `{len(in_stock)}` | **Imperdíveis:** `{len(imperdiveis)}` | **Boas promoções:** `{len(boas)}` | **≤ R$ 8.000:** `{len(abaixo_8k)}` | **16 GB + 1 slot livre:** `{len(ram16_free)}` | **Radar Comunidade:** `{len(comm_sorted)}`",
+        "",
     ]
 
     def md_table(items: List[Offer], limit: int = 20) -> List[str]:
         if not items:
             return ["*Nenhum item nesta categoria no momento.*", ""]
         lines = [
-            "| Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Madrugada | Loja & Cupom |",
+            "| Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |",
             "|---:|---|---|---|---|---:|---:|---:|---|---|",
         ]
         for o in items[:limit]:
@@ -1021,37 +1658,28 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
         lines.append("")
         return lines
 
-    md.append("## 1. Destaques Imperdíveis & Boas Promoções (Ordenado por Score)")
+    md.append("## 1. Destaques Imperdíveis & Boas Promoções")
     md.extend(md_table(imperdiveis + boas, limit=20))
 
-    md.append("## 2. Notebooks com 16 GB de RAM e 1 Slot Livre (Fácil Upgrade p/ 32 GB)")
-    md.extend(md_table(ram16_free, limit=30))
-
-    if quedas:
-        md.append("## 3. Quedas de Preço Detectadas Durante a Madrugada")
-        md.extend(md_table(quedas, limit=15))
-
-    md.append("## 4. Todos os Notebooks em Estoque Abaixo de R$ 8.000 (por Preço Efetivo 16 GB+)")
-    md.extend(md_table(abaixo_8k, limit=40))
-
-    md.append("## 5. Menores Preços Registrados na Madrugada (≤ R$ 8.500 — inclui ofertas relâmpago)")
-    if overnight_best:
-        md.append("| Menor Preço | Quando | GPU | Modelo | Loja | Cupom | Preço Atual |")
-        md.append("|---:|---|---|---|---|---|---:|")
-        for rec in overnight_best[:20]:
-            link = f"[{rec.get('min_store', '')}]({rec.get('min_url', '')})" if rec.get("min_url") else rec.get("min_store", "")
-            md.append(
-                f"| **{fmt_brl(rec['min_price'])}** | {rec.get('min_price_ts', '')} | "
-                f"{rec.get('gpu', '')} | {rec.get('title', '')[:70]} | {link} | {rec.get('min_coupon', '')} | "
-                f"{fmt_brl(rec.get('last_price'))} |"
-            )
+    md.append("## 2. Radar da Comunidade (Pelando & Boletando — Ofertas Relâmpago Recentes)")
+    if comm_sorted:
+        md.append("| Preço | Temp. | Postado | GPU | Oferta | Loja | Fonte |")
+        md.append("|---:|---|---|---|---|---|---|")
+        for d in comm_sorted[:25]:
+            md.append(f"| **{fmt_brl(d.price)}** | {d.temperature} | {d.posted_ago} | **{d.gpu}** | {d.title} | {d.store_name} | [{d.source}]({d.url}) |")
         md.append("")
     else:
-        md.append("*Aguardando mais execuções.*\n")
+        md.append("*Nenhuma oferta recente encontrada na comunidade.*\n")
+
+    md.append("## 3. Notebooks com 16 GB de RAM e 1 Slot Livre")
+    md.extend(md_table(ram16_free, limit=25))
+
+    md.append("## 4. Todos os Notebooks em Estoque Abaixo de R$ 8.000")
+    md.extend(md_table(abaixo_8k, limit=40))
 
     REPORT_MD.write_text("\n".join(md), encoding="utf-8")
 
-    # --- HTML DASHBOARD (ordenavel por qualquer coluna + filtro 16 GB + 1 slot livre!) ---
+    # --- HTML DASHBOARD V2 ---
     def badge_cls(verdict: str) -> str:
         v = verdict.upper()
         if "IMPERD" in v:
@@ -1069,12 +1697,23 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
             return "g-5050"
         if "5070" in gpu or "4070" in gpu:
             return "g-70"
+        if "RX" in gpu:
+            return "b-red"
         return "g-4060"
+
+    all_store_names = sorted({
+        st for o in in_stock
+        for st in ([o.store_name] + [a["store"] for a in o.alt_stores])
+        if st and st != "BenchPromos"
+    })
 
     def render_rows(items: List[Offer]) -> str:
         out = []
         for o in items:
-            flags_html = " ".join(f'<span class="tag">{html.escape(fl)}</span>' for fl in o.flags[:6])
+            flags_html = " ".join(
+                f'<span class="tag {"tag-new" if "NOVO" in fl else ""}">{html.escape(fl)}</span>'
+                for fl in o.flags[:7]
+            )
             tgp_cls = "tgp-hi" if (o.tgp_w or 0) >= 100 else ("tgp-mid" if (o.tgp_w or 0) >= 75 else "tgp-lo")
             tgp_lbl = f"{o.tgp_w} W" if o.tgp_w else "?"
             ram_lbl = f"{o.ram_gb} GB" if o.ram_gb else "?"
@@ -1086,14 +1725,37 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
                 slot_badge = f'<div style="margin-top:3px"><span class="badge b-blue">{o.ram_free_slots} livre</span></div>'
             elif o.ram_free_slots == 0:
                 slot_badge = '<div class="sub">0 livres</div>'
+
             diff_lbl = f"{o.qnc_diff_pct:+.1f}%" if o.qnc_diff_pct is not None else "—"
             diff_sort = o.qnc_diff_pct if o.qnc_diff_pct is not None else 999
             coup_html = f'<div class="coup">Cupom: <b>{html.escape(o.coupon_info)}</b></div>' if o.coupon_info else ""
-            all_st = f'<div class="sub">{html.escape(o.all_stores_summary)}</div>' if o.all_stores_summary else ""
-            search_blob = f"{o.title} {o.brand} {o.cpu} {o.gpu} {o.os_name} {o.store_name} {o.coupon_info} {o.ram_layout}".lower()
+
+            cb_inst_lines = []
+            if o.net_cashback_price and o.cashback_pct:
+                cb_inst_lines.append(f'<div class="cb">Líq. c/ {o.cashback_pct:g}% CB: <b>{fmt_brl(o.net_cashback_price)}</b></div>')
+            if o.installment_str:
+                cb_inst_lines.append(f'<div class="sub">Parc.: {html.escape(o.installment_str)}</div>')
+            cb_inst_html = "".join(cb_inst_lines)
+
+            # Links clicaveis para lojas secundarias
+            alt_links = []
+            for alt in o.alt_stores:
+                if alt["store"] == o.store_name and abs(alt["price"] - (o.price_pix or 0)) < 5:
+                    continue
+                cp_s = f" ({alt['coupon']})" if alt.get("coupon") else ""
+                u_s = html.escape(alt.get("url") or o.qnc_url or "#")
+                alt_links.append(
+                    f'<a class="alt-link" href="{u_s}" target="_blank" rel="noopener">'
+                    f'{html.escape(alt["store"])}: {fmt_brl(alt["price"])}{html.escape(cp_s)}</a>'
+                )
+            alt_html = f'<div class="alt-wrap">Outras: {" ".join(alt_links[:3])}</div>' if alt_links else ""
+
+            stores_list = "|".join({o.store_name} | {a["store"] for a in o.alt_stores})
+            search_blob = f"{o.title} {o.brand} {o.sku} {o.cpu} {o.gpu} {o.os_name} {stores_list} {o.coupon_info} {o.ram_layout}".lower()
             free_num = o.ram_free_slots if o.ram_free_slots is not None else -1
+
             out.append(
-                f"""<tr data-gpu="{html.escape(o.gpu)}" data-price="{int(o.effective_16gb or 999999)}" data-pix="{int(o.price_pix or 999999)}" data-ram="{o.ram_gb or 0}" data-free="{free_num}" data-tgp="{o.tgp_w or 0}" data-score="{o.score}" data-diff="{diff_sort}" data-verdict="{html.escape(o.verdict)}" data-search="{html.escape(search_blob)}">
+                f"""<tr data-gpu="{html.escape(o.gpu)}" data-price="{int(o.effective_16gb or 999999)}" data-pix="{int(o.price_pix or 999999)}" data-ram="{o.ram_gb or 0}" data-free="{free_num}" data-tgp="{o.tgp_w or 0}" data-score="{o.score}" data-diff="{diff_sort}" data-stores="{html.escape(stores_list)}" data-new="{'1' if o.is_new_or_dropped else '0'}" data-search="{html.escape(search_blob)}">
                 <td class="num" data-sort="{o.score}"><b>{o.score}</b></td>
                 <td data-sort="{html.escape(o.verdict)}"><span class="badge {badge_cls(o.verdict)}">{html.escape(o.verdict)}</span></td>
                 <td data-sort="{html.escape(o.gpu)}"><span class="badge {gpu_cls(o.gpu)}">{html.escape(o.gpu)}</span><div class="sub">{html.escape(o.vram_type)}</div></td>
@@ -1104,7 +1766,7 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
                 </td>
                 <td class="c" data-sort="{(o.ram_gb or 0) * 10 + max(0, free_num)}"><b>{ram_lbl}</b><div class="sub">{ram_sub}</div>{slot_badge}</td>
                 <td class="c" data-sort="{o.tgp_w or 0}"><span class="badge {tgp_cls}" title="{html.escape(o.tgp_note)}">{tgp_lbl}</span></td>
-                <td class="num price" data-sort="{int(o.price_pix or 999999)}">{fmt_brl(o.price_pix)}</td>
+                <td class="num price" data-sort="{int(o.price_pix or 999999)}">{fmt_brl(o.price_pix)}{cb_inst_html}</td>
                 <td class="num" data-sort="{int(o.effective_16gb or 999999)}"><b>{fmt_brl(o.effective_16gb)}</b></td>
                 <td class="c" data-sort="{diff_sort}">
                     <div>Hist: {fmt_brl(o.hist_min)} ({diff_lbl})</div>
@@ -1113,15 +1775,30 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
                 <td data-sort="{html.escape(o.store_name.lower())}">
                     <a class="btn" href="{html.escape(o.url)}" target="_blank" rel="noopener">{html.escape(o.store_name)} ↗</a>
                     <div class="sub">Fonte: {html.escape(o.source)}</div>
-                    {coup_html}{all_st}
+                    {coup_html}{alt_html}
                 </td>
             </tr>"""
             )
         return "\n".join(out)
 
-    top_rows_html = render_rows((imperdiveis + boas)[:25])
+    top_rows_html = render_rows((imperdiveis + boas)[:30])
     ram16_rows_html = render_rows(ram16_free)
     all_rows_html = render_rows(sorted(in_stock, key=lambda o: (o.effective_16gb or 999999)))
+
+    comm_rows = []
+    for d in comm_sorted[:35]:
+        t_cls = "b-green" if d.temp_num >= 300 else ("b-blue" if d.temp_num >= 100 else "b-amber")
+        comm_rows.append(
+            f"""<tr>
+            <td class="num price" data-sort="{int(d.price or 999999)}">{fmt_brl(d.price)}</td>
+            <td class="c" data-sort="{d.temp_num}"><span class="badge {t_cls}">{html.escape(d.temperature)}</span></td>
+            <td class="c" data-sort="{d.age_hours:.2f}">{html.escape(d.posted_ago)}</td>
+            <td data-sort="{html.escape(d.gpu)}"><span class="badge {gpu_cls(d.gpu)}">{html.escape(d.gpu)}</span></td>
+            <td data-sort="{html.escape(d.title.lower())}"><div class="title">{html.escape(d.title)}</div><div class="sub">{html.escape(d.coupon_hint)}</div></td>
+            <td class="c" data-sort="{html.escape(d.store_name.lower())}"><b>{html.escape(d.store_name)}</b></td>
+            <td data-sort="{html.escape(d.source.lower())}"><a class="btn" href="{html.escape(d.url)}" target="_blank" rel="noopener">Abrir no {html.escape(d.source)} ↗</a></td>
+        </tr>"""
+        )
 
     overnight_rows = []
     for rec in overnight_best[:25]:
@@ -1139,6 +1816,12 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
         </tr>"""
         )
 
+    comm_rows_html = "".join(comm_rows) or '<tr><td colspan="7" class="c">Nenhuma oferta recente encontrada na comunidade.</td></tr>'
+    overnight_rows_html = "".join(overnight_rows) or '<tr><td colspan="6" class="c">Sem registros ainda.</td></tr>'
+    empty_top_html = '<tr><td colspan="10" class="c">Nenhuma oferta com score >= 62 nesta rodada.</td></tr>'
+    empty_ram16_html = '<tr><td colspan="10" class="c">Nenhum modelo 16 GB com 1 slot livre em estoque nesta rodada.</td></tr>'
+    store_opts_html = "\n".join(f'<option value="{html.escape(s)}">Loja: {html.escape(s)}</option>' for s in all_store_names)
+
     std_thead = """<thead><tr>
       <th class="sortable" data-type="num">Score</th>
       <th class="sortable" data-type="text">Status</th>
@@ -1146,10 +1829,10 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
       <th class="sortable" data-type="text">Notebook &amp; Alertas</th>
       <th class="sortable" data-type="num">RAM &amp; Slots</th>
       <th class="sortable" data-type="num">TGP</th>
-      <th class="sortable" data-type="num">Pix</th>
+      <th class="sortable" data-type="num">Pix / Cashback</th>
       <th class="sortable" data-type="num">Efetivo 16GB+</th>
       <th class="sortable" data-type="num">Histórico / Noite</th>
-      <th class="sortable" data-type="text">Loja &amp; Cupom</th>
+      <th class="sortable" data-type="text">Lojas &amp; Cupom</th>
     </tr></thead>"""
 
     html_doc = f"""<!DOCTYPE html>
@@ -1157,10 +1840,10 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Monitor Black Friday — Notebooks 8 GB VRAM</title>
+<title>Monitor Black Friday v2 — Notebooks 8 GB VRAM</title>
 <style>
   body {{ font-family: 'Segoe UI', system-ui, sans-serif; background:#0f172a; color:#e2e8f0; margin:0; padding:20px; }}
-  .wrap {{ max-width: 1480px; margin: 0 auto; }}
+  .wrap {{ max-width: 1500px; margin: 0 auto; }}
   h1 {{ margin:0 0 6px; font-size:24px; color:#fff; }}
   h2 {{ margin:26px 0 10px; font-size:18px; color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }}
   .hint {{ font-size:12px; font-weight:400; color:#94a3b8; }}
@@ -1170,8 +1853,10 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
   .nav a:hover {{ background:#2563eb; color:#fff; border-color:#3b82f6; }}
   .nav a.dl {{ background:#065f46; color:#a7f3d0; border-color:#047857; }}
   .nav a.dl:hover {{ background:#047857; color:#fff; }}
+  .nav a.hot {{ background:#7c2d12; color:#fed7aa; border-color:#9a3412; }}
+  .nav a.hot:hover {{ background:#c2410c; color:#fff; }}
   .tbl-wrap {{ overflow-x:auto; border-radius:10px; }}
-  .kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-bottom:20px; }}
+  .kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; margin-bottom:20px; }}
   .kpi {{ background:#1e293b; border:1px solid #334155; border-radius:10px; padding:14px; }}
   .kpi .v {{ font-size:24px; font-weight:700; color:#fff; }}
   .kpi .l {{ font-size:12px; color:#94a3b8; margin-top:2px; }}
@@ -1193,9 +1878,13 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
   .num {{ text-align:right; white-space:nowrap; }}
   .c {{ text-align:center; white-space:nowrap; }}
   .price {{ font-size:15px; font-weight:700; color:#4ade80; }}
+  .cb {{ font-size:11px; color:#38bdf8; font-weight:600; margin-top:2px; }}
   .title {{ font-weight:600; color:#f8fafc; }}
   .sub {{ font-size:11px; color:#94a3b8; margin-top:2px; white-space:normal; }}
   .coup {{ font-size:11px; color:#fde047; margin-top:3px; }}
+  .alt-wrap {{ margin-top:4px; display:flex; flex-wrap:wrap; gap:4px; align-items:center; font-size:11px; color:#94a3b8; }}
+  .alt-link {{ background:#0f172a; color:#93c5fd; text-decoration:none; padding:2px 6px; border-radius:4px; border:1px solid #334155; white-space:nowrap; }}
+  .alt-link:hover {{ background:#1e3a8a; color:#fff; }}
   .badge {{ display:inline-block; padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; }}
   .b-green {{ background:#065f46; color:#a7f3d0; }}
   .b-blue {{ background:#1e40af; color:#bfdbfe; }}
@@ -1210,46 +1899,62 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
   .tgp-lo {{ background:#7f1d1d; color:#fca5a5; }}
   .tags {{ margin-top:4px; display:flex; flex-wrap:wrap; gap:4px; }}
   .tag {{ background:#334155; color:#cbd5e1; font-size:10px; padding:1px 6px; border-radius:4px; }}
+  .tag-new {{ background:#065f46; color:#6ee7b7; border:1px solid #10b981; font-weight:700; }}
   .btn {{ display:inline-block; background:#2563eb; color:#fff; text-decoration:none; padding:4px 9px; border-radius:6px; font-weight:600; font-size:12px; }}
   .btn:hover {{ background:#1d4ed8; }}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Monitor Black Friday — Notebooks 8 GB VRAM (Brasil)</h1>
-  <div class="meta">Última atualização: <b>{run_ts}</b> • Rodadas registradas: <b>{n_runs}</b> (desde {first_run}) • Clique em qualquer cabeçalho de coluna para ordenar ▲/▼</div>
+  <h1>Monitor Black Friday v2 — Notebooks 8 GB VRAM (8 Fontes em Paralelo)</h1>
+  <div class="meta">Última atualização: <b>{run_ts}</b> • Rodadas: <b>{n_runs}</b> (desde {first_run}) • Fontes: QNC (Multi-lojas), Pelando, Boletando, BenchPromos, Acer Store, Loja ASUS, Avell e NAVE</div>
 
   <div class="nav">
     <a href="#destaques">1. Destaques ({len(imperdiveis) + len(boas)})</a>
-    <a href="#ram16">2. 16 GB RAM + 1 Slot Livre ({len(ram16_free)})</a>
-    <a href="#madrugada">3. Menores da Madrugada</a>
-    <a href="#catalogo">4. Catálogo Completo ({len(in_stock)})</a>
+    <a class="hot" href="#comunidade">🔥 2. Radar Pelando &amp; Boletando ({len(comm_sorted)})</a>
+    <a href="#ram16">3. 16 GB + 1 Slot Livre ({len(ram16_free)})</a>
+    <a href="#madrugada">4. Menores da Madrugada</a>
+    <a href="#catalogo">5. Catálogo Completo ({len(in_stock)})</a>
     <a class="dl" href="notebooks_8gb_vram_rtx_radeon_brasil_2026.xlsx" download>⬇ Planilha Excel (.xlsx)</a>
     <a class="dl" href="historico_precos.csv" download>⬇ Histórico (.csv)</a>
   </div>
 
   <div class="kpis">
-    <div class="kpi"><div class="v">{len(imperdiveis)}</div><div class="l">Ofertas IMPERDÍVEIS agora</div></div>
+    <div class="kpi"><div class="v">{len(imperdiveis)}</div><div class="l">IMPERDÍVEIS agora</div></div>
     <div class="kpi"><div class="v">{len(boas)}</div><div class="l">BOAS PROMOÇÕES agora</div></div>
+    <div class="kpi"><div class="v">{len(comm_sorted)}</div><div class="l">Ofertas Pelando/Boletando</div></div>
     <div class="kpi"><div class="v">{len(ram16_free)}</div><div class="l">16 GB RAM + 1 slot livre</div></div>
     <div class="kpi"><div class="v">{len(abaixo_8k)}</div><div class="l">Em estoque ≤ R$ 8.000</div></div>
-    <div class="kpi"><div class="v">{len(quedas)}</div><div class="l">Quedas na madrugada</div></div>
-    <div class="kpi"><div class="v">{len(in_stock)}</div><div class="l">Total real em estoque</div></div>
+    <div class="kpi"><div class="v">{len(in_stock)}</div><div class="l">Total único em estoque</div></div>
   </div>
 
-  <h2 id="destaques">1. Destaques que Valem a Pena AGORA <span class="hint">Clique em qualquer coluna para ordenar</span></h2>
+  <h2 id="destaques">1. Destaques que Valem a Pena AGORA <span class="hint">Clique em qualquer coluna para ordenar ▲/▼</span></h2>
   <div class="tbl-wrap"><table class="sortable-table">
     {std_thead}
-    <tbody>{top_rows_html or '<tr><td colspan="10" class="c">Nenhuma oferta com score >= 62 nesta rodada.</td></tr>'}</tbody>
+    <tbody>{top_rows_html or empty_top_html}</tbody>
   </table></div>
 
-  <h2 id="ram16">2. Notebooks com 16 GB de RAM e 1 Slot Livre (Fácil Upgrade p/ 32 GB) <span class="hint">Apenas modelos com 1x 16 GB + slot vazio em estoque</span></h2>
+  <h2 id="comunidade">🔥 2. Radar da Comunidade — Pelando &amp; Boletando (Ofertas Relâmpago &amp; Cupons) <span class="hint">Postagens ativas recentes — clique nas colunas para ordenar por Preço, Temperatura (°) ou Idade</span></h2>
+  <div class="tbl-wrap"><table class="sortable-table">
+    <thead><tr>
+      <th class="sortable" data-type="num">Preço</th>
+      <th class="sortable" data-type="num">Temp. (°)</th>
+      <th class="sortable" data-type="num">Postado há</th>
+      <th class="sortable" data-type="text">GPU</th>
+      <th class="sortable" data-type="text">Oferta / Instrução</th>
+      <th class="sortable" data-type="text">Loja</th>
+      <th class="sortable" data-type="text">Link</th>
+    </tr></thead>
+    <tbody>{comm_rows_html}</tbody>
+  </table></div>
+
+  <h2 id="ram16">3. Notebooks com 16 GB de RAM e 1 Slot Livre (Fácil Upgrade p/ 32 GB) <span class="hint">Apenas modelos com 1x 16 GB + slot vazio em estoque</span></h2>
   <div class="tbl-wrap"><table class="sortable-table">
     {std_thead}
-    <tbody>{ram16_rows_html or '<tr><td colspan="10" class="c">Nenhum modelo 16 GB com 1 slot livre em estoque nesta rodada.</td></tr>'}</tbody>
+    <tbody>{ram16_rows_html or empty_ram16_html}</tbody>
   </table></div>
 
-  <h2 id="madrugada">3. Menores Preços Registrados na Madrugada (≤ R$ 8.500 — inclui ofertas relâmpago) <span class="hint">Clique nas colunas para ordenar</span></h2>
+  <h2 id="madrugada">4. Menores Preços Registrados no Monitor (≤ R$ 8.500 — inclui ofertas relâmpago) <span class="hint">Clique nas colunas para ordenar</span></h2>
   <div class="tbl-wrap"><table class="sortable-table">
     <thead><tr>
       <th class="sortable" data-type="num">Menor Preço</th>
@@ -1259,10 +1964,10 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
       <th class="sortable" data-type="num">Último Preço</th>
       <th class="sortable" data-type="text">Loja / Cupom</th>
     </tr></thead>
-    <tbody>{"".join(overnight_rows) or '<tr><td colspan="6" class="c">Sem registros ainda.</td></tr>'}</tbody>
+    <tbody>{overnight_rows_html}</tbody>
   </table></div>
 
-  <h2 id="catalogo">4. Catálogo Completo em Estoque (Filtros + Ordenação Rápida)</h2>
+  <h2 id="catalogo">5. Catálogo Completo em Estoque (Filtros por GPU, Loja, RAM e Ordenação)</h2>
   <div class="filters">
     <button class="gpu-btn active" onclick="setGpu('ALL', this)">Todas GPUs</button>
     <button class="gpu-btn" onclick="setGpu('RTX 5060', this)">RTX 5060</button>
@@ -1270,6 +1975,12 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
     <button class="gpu-btn" onclick="setGpu('RTX 4060', this)">RTX 4060</button>
     <button class="gpu-btn" onclick="setGpu('RTX 4070', this)">RTX 4070</button>
     <button class="gpu-btn" onclick="setGpu('RTX 5070', this)">RTX 5070</button>
+    <button class="gpu-btn" onclick="setGpu('RADEON', this)">Radeon RX</button>
+
+    <select id="storeFilter" onchange="applyFilters()" title="Filtrar por loja (inclui lojas alternativas)">
+      <option value="ALL">Loja: Todas</option>
+      {store_opts_html}
+    </select>
 
     <select id="ramFilter" onchange="applyFilters()" title="Filtrar por RAM e slots livres">
       <option value="ALL">RAM: Todas</option>
@@ -1280,9 +1991,9 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
 
     <label><input type="checkbox" id="onlyFullPower" onchange="applyFilters()"> Só Full Power (≥100 W)</label>
 
-    <input id="maxPrice" type="number" placeholder="Teto R$" value="8000" oninput="applyFilters()" style="width:105px">
+    <input id="maxPrice" type="number" placeholder="Teto R$" value="8000" oninput="applyFilters()" style="width:100px">
     <button onclick="document.getElementById('maxPrice').value=''; applyFilters();">Sem teto</button>
-    <input id="searchBox" type="text" placeholder="Buscar (TUF, Nitro, Linux...)" oninput="applyFilters()" style="width:190px">
+    <input id="searchBox" type="text" placeholder="Buscar (TUF, Nitro, Linux...)" oninput="applyFilters()" style="width:180px">
 
     <select id="quickSort" onchange="applyQuickSort()">
       <option value="eff:asc">Ordenar: Menor Efetivo 16GB+ ↑</option>
@@ -1300,7 +2011,6 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
   </table></div>
 </div>
 <script>
-// Ordenacao generica clicando em qualquer cabecalho de qualquer tabela
 document.querySelectorAll('table.sortable-table').forEach(table => {{
   const headers = table.querySelectorAll('thead th.sortable');
   headers.forEach((th, colIdx) => {{
@@ -1327,7 +2037,6 @@ document.querySelectorAll('table.sortable-table').forEach(table => {{
   }});
 }});
 
-// Ordenacao rapida no Catalogo Completo
 function applyQuickSort() {{
   const [key, dir] = document.getElementById('quickSort').value.split(':');
   const tbody = document.querySelector('#allTable tbody');
@@ -1348,6 +2057,7 @@ function setGpu(g, btn) {{
 }}
 function applyFilters() {{
   const maxP = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+  const storeF = document.getElementById('storeFilter').value;
   const ramF = document.getElementById('ramFilter').value;
   const onlyFP = document.getElementById('onlyFullPower').checked;
   const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
@@ -1359,16 +2069,18 @@ function applyFilters() {{
     const ram = parseInt(tr.dataset.ram || '0', 10);
     const free = parseInt(tr.dataset.free || '-1', 10);
     const tgp = parseInt(tr.dataset.tgp || '0', 10);
+    const stores = (tr.dataset.stores || '').split('|');
     const blob = tr.dataset.search || '';
-    const okG = (curGpu === 'ALL' || g === curGpu);
+    const okG = (curGpu === 'ALL' || (curGpu === 'RADEON' ? g.startsWith('RX') : g === curGpu));
     const okP = (p <= maxP);
+    const okS = (storeF === 'ALL' || stores.includes(storeF));
     const okFP = (!onlyFP || tgp >= 100);
     const okQ = (!q || blob.includes(q));
     let okR = true;
     if (ramF === '16FREE') okR = (ram === 16 && free >= 1);
     else if (ramF === 'ANYFREE') okR = (free >= 1);
     else if (ramF === '16PLUS') okR = (ram >= 16);
-    const vis = (okG && okP && okFP && okQ && okR);
+    const vis = (okG && okP && okS && okFP && okQ && okR);
     tr.style.display = vis ? '' : 'none';
     if (vis) shown++;
   }});
@@ -1384,34 +2096,14 @@ applyFilters();
 
 
 # =============================================================================
-# ATUALIZACAO DA PLANILHA EXCEL (COM ABA AO VIVO + PROTECAO CONTRA FILE LOCK)
+# ATUALIZACAO DA PLANILHA EXCEL (COM ABA AO VIVO + ABA RADAR COMUNIDADE)
 # =============================================================================
-def update_excel(offers: List[Offer], run_ts: str) -> None:
+def update_excel(offers: List[Offer], comm_deals: List[CommunityDeal], run_ts: str) -> None:
     if not XLSX_PATH.exists():
         log.warning("Planilha base nao encontrada em %s — pulando atualizacao Excel.", XLSX_PATH)
         return
 
     wb = openpyxl.load_workbook(XLSX_PATH)
-
-    # 1. Cria/recria aba "Ofertas Ao Vivo (Monitor)"
-    live_name = "Ofertas Ao Vivo (Monitor)"
-    if live_name in wb.sheetnames:
-        del wb[live_name]
-    ws = wb.create_sheet(title=live_name, index=0)  # primeira aba para abrir direto as 6h!
-    ws.views.sheetView[0].showGridLines = True
-
-    in_stock = sorted(
-        [o for o in offers if o.in_stock and o.price_pix is not None],
-        key=lambda o: (-o.score, o.effective_16gb or 999999),
-    )
-
-    headers = [
-        "Score", "Status BF", "GPU", "VRAM", "Marca", "Modelo", "CPU",
-        "RAM (GB)", "Slots Livres", "Layout RAM", "SSD (GB)", "TGP Est. (W)", "Sistema",
-        "Preço Pix (R$)", "Efetivo 16GB+", "Menor Hist. QNC", "Var. QNC (%)",
-        "Menor da Madrugada", "Loja", "Cupom", "Fonte", "Link / Outras Lojas"
-    ]
-    widths = [8, 18, 12, 10, 12, 34, 24, 10, 12, 24, 10, 12, 13, 15, 15, 15, 12, 16, 16, 20, 18, 42]
 
     navy_dark = PatternFill("solid", fgColor="1B365D")
     navy_hdr = PatternFill("solid", fgColor="243B53")
@@ -1423,15 +2115,35 @@ def update_excel(offers: List[Offer], run_ts: str) -> None:
     b_cell = Border(left=thin, right=thin, top=thin, bottom=thin)
     b_hdr = Border(left=thin, right=thin, top=med, bottom=med)
 
+    # 1. Aba "Ofertas Ao Vivo (Monitor)"
+    live_name = "Ofertas Ao Vivo (Monitor)"
+    if live_name in wb.sheetnames:
+        del wb[live_name]
+    ws = wb.create_sheet(title=live_name, index=0)
+    ws.views.sheetView[0].showGridLines = True
+
+    in_stock = sorted(
+        [o for o in offers if o.in_stock and o.price_pix is not None],
+        key=lambda o: (-o.score, o.effective_16gb or 999999),
+    )
+
+    headers = [
+        "Score", "Status BF", "GPU", "VRAM", "Marca", "Modelo", "CPU",
+        "RAM (GB)", "Slots Livres", "Layout RAM", "SSD (GB)", "TGP Est. (W)", "Sistema",
+        "Preço Pix (R$)", "Líq. c/ Cashback", "Efetivo 16GB+", "Menor Hist. QNC", "Var. QNC (%)",
+        "Menor da Madrugada", "Loja", "Cupom", "Fonte", "Link / Outras Lojas"
+    ]
+    widths = [8, 18, 12, 10, 12, 34, 24, 10, 12, 24, 10, 12, 13, 15, 15, 15, 15, 12, 16, 16, 20, 18, 44]
+
     ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(headers))
     ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=len(headers))
-    c1 = ws.cell(1, 1, f"Monitor Black Friday Ao Vivo — Atualizado em {run_ts} ({len(in_stock)} ofertas em estoque)")
+    c1 = ws.cell(1, 1, f"Monitor Black Friday v2 Ao Vivo — Atualizado em {run_ts} ({len(in_stock)} ofertas em estoque)")
     c1.font = Font(name="Calibri", size=14, bold=True, color="FFFFFF")
     c1.fill = navy_dark
     c1.alignment = Alignment(horizontal="left", vertical="center", indent=1)
     ws.row_dimensions[1].height = 28
 
-    c2 = ws.cell(2, 1, "Ordenado por Score de Oportunidade (IMPERDÍVEL -> BOA PROMOÇÃO). Fontes: QueNotebookComprar (API), Avell Oficial e BenchPromos.")
+    c2 = ws.cell(2, 1, "8 fontes em paralelo: QueNotebookComprar (Multi-lojas + Cashback), Avell, BenchPromos, Acer Store, Loja ASUS, NAVE, Pelando e Boletando.")
     c2.font = Font(name="Calibri", size=10, italic=True, color="334155")
     c2.fill = slate_sub
     c2.alignment = Alignment(horizontal="left", vertical="center", indent=1)
@@ -1453,7 +2165,7 @@ def update_excel(offers: List[Offer], run_ts: str) -> None:
         row_vals = [
             o.score, o.verdict, o.gpu, o.vram_type, o.brand, o.title, o.cpu,
             o.ram_gb, o.ram_free_slots, o.ram_layout, o.ssd_gb, o.tgp_w, o.os_name,
-            o.price_pix, o.effective_16gb, o.hist_min,
+            o.price_pix, o.net_cashback_price, o.effective_16gb, o.hist_min,
             (o.qnc_diff_pct / 100.0) if o.qnc_diff_pct is not None else None,
             o.overnight_min, o.store_name, o.coupon_info, o.source,
             o.all_stores_summary or o.url,
@@ -1480,7 +2192,7 @@ def update_excel(offers: List[Offer], run_ts: str) -> None:
                 else:
                     c.fill = PatternFill("solid", fgColor="FEF9C3")
                     c.font = Font(name="Calibri", size=10, bold=True, color="854D0E")
-            elif ci in (3, 4, 5, 13, 19, 21):
+            elif ci in (3, 4, 5, 13, 20, 22):
                 c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
                 if ci == 3:
                     c.font = Font(name="Calibri", size=10, bold=True, color="065F46" if "5060" in o.gpu else "1E3A8A")
@@ -1505,15 +2217,15 @@ def update_excel(offers: List[Offer], run_ts: str) -> None:
                     else:
                         c.fill = PatternFill("solid", fgColor="FEF9C3")
                         c.font = Font(name="Calibri", size=10, bold=True, color="854D0E")
-            elif ci in (14, 15, 16, 18):
+            elif ci in (14, 15, 16, 17, 19):
                 c.number_format = '"R$ "#,##0'
                 c.alignment = Alignment(horizontal="right", vertical="center")
-                if ci in (14, 15):
+                if ci in (14, 16):
                     c.font = Font(name="Calibri", size=10, bold=True, color="0F172A")
-            elif ci == 17:
+            elif ci == 18:
                 c.number_format = "+0.0%;-0.0%;0.0%"
                 c.alignment = Alignment(horizontal="center", vertical="center")
-            elif ci == 22 and o.url:
+            elif ci == 23 and o.url:
                 c.hyperlink = o.url
                 c.font = Font(name="Calibri", size=9.5, color="1D4ED8", underline="single")
                 c.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
@@ -1524,10 +2236,62 @@ def update_excel(offers: List[Offer], run_ts: str) -> None:
     ws.freeze_panes = "G5"
     ws.auto_filter.ref = f"A4:{get_column_letter(len(headers))}{max(5, 4 + len(in_stock))}"
 
-    # 2. Tambem tenta atualizar precos correspondentes na aba "Notebooks" (coluna R e T)
+    # 2. Aba "Radar Comunidade" (Pelando + Boletando)
+    comm_name = "Radar Comunidade"
+    if comm_name in wb.sheetnames:
+        del wb[comm_name]
+    wsc = wb.create_sheet(title=comm_name, index=1)
+    wsc.views.sheetView[0].showGridLines = True
+
+    c_headers = ["Preço (R$)", "Temp. (°)", "Postado há", "GPU", "Título da Oferta", "Loja", "Fonte", "Instrução / Cupom", "Link"]
+    c_widths = [15, 12, 16, 12, 52, 16, 14, 28, 44]
+    wsc.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(c_headers))
+    cc1 = wsc.cell(1, 1, f"Radar da Comunidade (Pelando & Boletando) — {run_ts} ({len(comm_deals)} ofertas ativas recentes)")
+    cc1.font = Font(name="Calibri", size=13, bold=True, color="FFFFFF")
+    cc1.fill = navy_dark
+    cc1.alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    wsc.row_dimensions[1].height = 28
+    wsc.row_dimensions[2].height = 8
+
+    wsc.row_dimensions[3].height = 28
+    for idx, (h, w) in enumerate(zip(c_headers, c_widths), start=1):
+        c = wsc.cell(3, idx, h)
+        c.fill = navy_hdr
+        c.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+        c.alignment = Alignment(horizontal="center", vertical="center")
+        c.border = b_hdr
+        wsc.column_dimensions[get_column_letter(idx)].width = w
+
+    comm_sorted = sorted(comm_deals, key=lambda d: (d.price or 999999, -d.temp_num))
+    for i, d in enumerate(comm_sorted):
+        r = 4 + i
+        bg = white if i % 2 == 0 else zebra
+        vals = [d.price, d.temperature, d.posted_ago, d.gpu, d.title, d.store_name, d.source, d.coupon_hint, d.url]
+        for ci, val in enumerate(vals, start=1):
+            c = wsc.cell(r, ci, val)
+            c.fill = bg
+            c.border = b_cell
+            c.font = Font(name="Calibri", size=10, color="0F172A")
+            if ci == 1:
+                c.number_format = '"R$ "#,##0'
+                c.font = Font(name="Calibri", size=10, bold=True, color="065F46")
+                c.alignment = Alignment(horizontal="right", vertical="center")
+            elif ci in (2, 3, 4, 6, 7):
+                c.alignment = Alignment(horizontal="center", vertical="center")
+            elif ci == 9 and d.url:
+                c.hyperlink = d.url
+                c.font = Font(name="Calibri", size=9.5, color="1D4ED8", underline="single")
+                c.alignment = Alignment(horizontal="left", vertical="center")
+            else:
+                c.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+        wsc.row_dimensions[r].height = 25
+
+    wsc.freeze_panes = "E4"
+    wsc.auto_filter.ref = f"A3:{get_column_letter(len(c_headers))}{max(4, 3 + len(comm_sorted))}"
+
+    # 3. Sincroniza aba "Notebooks"
     if "Notebooks" in wb.sheetnames:
         ws_nb = wb["Notebooks"]
-        # Mapeia por palavras-chave de SKU/modelo
         match_rules = [
             ("anv16-i31-791t", lambda o: "791t" in (o.sku + o.title).lower()),
             ("anv16-i31-541m", lambda o: "anv16" in (o.sku + o.title).lower() and ("core 5" in o.cpu.lower() or "210h" in (o.cpu + o.title).lower())),
@@ -1543,6 +2307,7 @@ def update_excel(offers: List[Offer], run_ts: str) -> None:
             ("fx608jhr-rv257", lambda o: ("fx608jh" in (o.sku + o.title).lower() or "rv257" in (o.sku + o.title).lower()) and o.gpu == "RTX 5050"),
             ("anv15-52", lambda o: "anv15-52" in (o.sku + o.title).lower() and o.gpu == "RTX 5050"),
             ("anv15-51", lambda o: "anv15" in (o.sku + o.title).lower() and o.gpu == "RTX 4060"),
+            ("gm6ix0x", lambda o: "gm6ix0x" in (o.sku + o.title).lower() or (o.brand.lower() == "nave" and o.gpu == "RTX 4060")),
             ("rog strix g16", lambda o: "strix g16" in o.title.lower() and o.gpu == "RTX 5060"),
             ("legion 5i (gen 10)", lambda o: "legion 5i" in o.title.lower() and o.gpu == "RTX 5060"),
             ("book6 ultra", lambda o: "book6" in o.title.lower() and o.gpu == "RTX 5060"),
@@ -1565,17 +2330,15 @@ def update_excel(offers: List[Offer], run_ts: str) -> None:
                     break
         log.info("Aba 'Notebooks': %d linhas sincronizadas com precos ao vivo.", updated_nb)
 
-    # Salva com protecao contra arquivo aberto no Excel
     try:
         wb.save(XLSX_PATH)
         log.info("Planilha salva: %s", XLSX_PATH.name)
     except PermissionError:
         wb.save(XLSX_FALLBACK)
-        log.warning("Planilha principal estava aberta no Excel! Salvo em fallback: %s", XLSX_FALLBACK.name)
+        log.warning("Planilha principal aberta no Excel! Salvo em fallback: %s", XLSX_FALLBACK.name)
 
 
 def trigger_github_pages_deploy() -> None:
-    """Quando rodando localmente no Windows, dispara o GitHub Actions para atualizar o Pages sem conflito de git."""
     if os.environ.get("GITHUB_ACTIONS", "").lower() == "true":
         return
     if "--no-remote" in sys.argv:
@@ -1584,7 +2347,6 @@ def trigger_github_pages_deploy() -> None:
         r"C:\Program Files\GitHub CLI\gh.exe" if Path(r"C:\Program Files\GitHub CLI\gh.exe").exists() else None
     )
     if not gh_exe:
-        log.info("GitHub CLI (gh) nao encontrado — pulando disparo remoto do GitHub Pages.")
         return
     try:
         kwargs: Dict[str, Any] = {"cwd": str(BASE_DIR), "capture_output": True, "text": True, "timeout": 25}
@@ -1599,37 +2361,77 @@ def trigger_github_pages_deploy() -> None:
         else:
             log.warning("Falha ao disparar GitHub Actions (code %d): %s", res.returncode, (res.stderr or res.stdout).strip())
     except Exception as e:
-        log.warning("Nao foi possivel disparar GitHub Actions (offline?): %s", e)
+        log.warning("Nao foi possivel disparar GitHub Actions: %s", e)
 
 
 # =============================================================================
-# MAIN
+# MAIN (EXECUCAO PARALELA DAS 8 FONTES)
 # =============================================================================
 def main() -> int:
     t0 = time.time()
     run_ts = datetime.now().strftime("%Y-%m-%d %H:%M")
-    log.info("================ INICIO DA COLETA (%s) ================", run_ts)
+    log.info("================ INICIO DA COLETA V2 (%s) ================", run_ts)
 
-    session = requests.Session()
-    session.headers.update(HEADERS)
+    hist = load_history()
+    bol_cache = hist.setdefault("boletando_cache", {})
+
+    catalog_tasks = {
+        "QNC": fetch_qnc,
+        "Avell": fetch_avell,
+        "BenchPromos": fetch_benchpromos,
+        "AcerVTEX": fetch_acer_vtex,
+        "ASUSStore": fetch_asus_store,
+        "NAVE": fetch_nave_shopify,
+    }
+    comm_tasks = {
+        "Pelando": fetch_pelando,
+        "Boletando": lambda: fetch_boletando(bol_cache),
+    }
 
     all_offers: List[Offer] = []
-    all_offers.extend(fetch_qnc(session))
-    all_offers.extend(fetch_avell(session))
-    all_offers.extend(fetch_benchpromos(session, max_pages=5))
+    comm_deals: List[CommunityDeal] = []
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        fut_map = {}
+        for name, fn in catalog_tasks.items():
+            fut_map[pool.submit(fn)] = ("cat", name)
+        for name, fn in comm_tasks.items():
+            fut_map[pool.submit(fn)] = ("comm", name)
+
+        for fut in as_completed(fut_map):
+            kind, name = fut_map[fut]
+            try:
+                res = fut.result()
+                if kind == "cat":
+                    all_offers.extend(res)
+                else:
+                    comm_deals.extend(res)
+            except Exception as e:
+                log.warning("Coletor %s falhou isoladamente: %s", name, e)
+
+    # Deduplica ofertas da comunidade por URL
+    seen_comm = set()
+    unique_comm: List[CommunityDeal] = []
+    for d in comm_deals:
+        if d.url not in seen_comm:
+            seen_comm.add(d.url)
+            unique_comm.append(d)
 
     deduped = deduplicate_offers(all_offers)
-    hist = load_history()
     enriched = score_and_enrich(deduped, hist, run_ts)
+    send_optional_alerts(enriched, hist, run_ts)
 
     dur = time.time() - t0
-    save_history(hist, enriched, run_ts, dur)
-    generate_reports(enriched, hist, run_ts)
-    update_excel(enriched, run_ts)
+    save_history(hist, enriched, unique_comm, run_ts, dur)
+    generate_reports(enriched, unique_comm, hist, run_ts)
+    update_excel(enriched, unique_comm, run_ts)
 
     in_stock = [o for o in enriched if o.in_stock and o.price_pix]
     top = sorted(in_stock, key=lambda o: (-o.score, o.effective_16gb or 999999))[:5]
-    log.info("Concluido em %.1fs | Em estoque: %d | Top 5 agora:", dur, len(in_stock))
+    log.info(
+        "Concluido em %.1fs | Em estoque: %d | Comunidade: %d | Top 5 agora:",
+        dur, len(in_stock), len(unique_comm)
+    )
     for o in top:
         log.info(
             "  [Score %d | %s] %s | %s | Pix %s (Efetivo %s) | %s %s",

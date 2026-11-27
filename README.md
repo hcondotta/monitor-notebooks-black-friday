@@ -7,19 +7,24 @@ Monitor automatizado em Python + planilhas comparativas de notebooks com **8 GB 
 
 ## O que o projeto faz
 
-- **Coleta periódica (a cada 30 min)** em fontes públicas:
-  - **Que Notebook Comprar** (API REST pública `/wp-json/wp/v2/notebooks` — preços, cupons, histórico de 120 dias, disponibilidade, lojas e layout de slots de RAM)
-  - **Avell Oficial** (`/notebooks/gamer` e `/notebooks/ion`)
-  - **BenchPromos** (`/notebooks`)
+- **Coleta periódica em paralelo (a cada 30 min)** em **8 fontes públicas**:
+  1. **Que Notebook Comprar** (API REST `/wp-json/wp/v2/notebooks` — multi-lojas com links secundários, cupons, cashback, parcelamento, histórico de 120 dias e layout de slots de RAM)
+  2. **Pelando** (Radar da Comunidade — ofertas relâmpago recentes, temperatura `°` e cupons)
+  3. **Boletando** (API REST — curadoria de ofertas ativas e cupons)
+  4. **BenchPromos** (`/notebooks` páginas 1..8)
+  5. **Acer Store Oficial** (API pública VTEX Catalog)
+  6. **Loja Oficial ASUS Brasil** (busca SSR da vitrine oficial)
+  7. **Avell Oficial** (`/notebooks/gamer` e `/notebooks/ion`)
+  8. **NAVE Oficial** (`products.json`)
 - **Classificação inteligente de ofertas (Score 0–100):**
   - Estima **TGP real da GPU (W)** para separar modelos Full Power (100–115 W+) de modelos capados (55–75 W)
-  - Calcula **Preço Efetivo 16 GB+** (somando custo estimado de upgrade de DDR5 em modelos de 8 GB)
+  - Calcula **Preço Efetivo 16 GB+** (considerando líquido com cashback quando disponível + custo estimado de upgrade de DDR5 em modelos de 8 GB)
   - Identifica **notebooks com 16 GB de RAM e 1 slot livre** (`1x 16 GB + 1 vazio`) para upgrade fácil para 32 GB
-  - Rastreia **menor preço da madrugada** e quedas entre execuções
+  - Marca ofertas recém-descobertas ou que acabaram de cair (`🆕 NOVO / CAIU AGORA`) e suporta **alertas opcionais via Telegram ou Discord** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `DISCORD_WEBHOOK_URL`)
 - **Saídas atualizadas automaticamente:**
-  - `RELATORIO_BLACK_FRIDAY.html` — painel visual interativo com ordenação por qualquer coluna, filtros de GPU, RAM/slots livres, Full Power (≥100 W), teto de preço e busca
+  - `RELATORIO_BLACK_FRIDAY.html` — painel visual interativo com ordenação por qualquer coluna, **Radar da Comunidade (Pelando & Boletando)**, links secundários multi-lojas e filtros por GPU, Loja, RAM/slots livres, Full Power (≥100 W), teto de preço e busca
   - `RELATORIO_BLACK_FRIDAY.md` — resumo em Markdown
-  - `notebooks_8gb_vram_rtx_radeon_brasil_2026.xlsx` — planilha Excel com fórmulas dinâmicas e aba `Ofertas Ao Vivo (Monitor)`
+  - `notebooks_8gb_vram_rtx_radeon_brasil_2026.xlsx` — planilha Excel com fórmulas dinâmicas e abas `Ofertas Ao Vivo (Monitor)` e `Radar Comunidade`
   - `dados/historico_precos.json` e `dados/historico_precos.csv` — histórico das execuções
 
 ## Como usar
