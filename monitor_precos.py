@@ -1704,6 +1704,16 @@ def score_and_enrich(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
 # =============================================================================
 # ALERTAS OPCIONAIS (TELEGRAM / DISCORD WEBHOOK)
 # =============================================================================
+def get_price_tier(price: Optional[float]) -> Tuple[int, str, str]:
+    """Categoriza em faixas de R$ 1.000: Ofertas -6000, -7000, -8000, -9000 e assim por diante."""
+    if price is None or price <= 0:
+        return (999999, "Sem preço", "")
+    if price <= 6000:
+        return (6000, "Ofertas -6000", "até R$ 6.000")
+    ceil_k = int(math.ceil(price / 1000.0)) * 1000
+    return (ceil_k, f"Ofertas -{ceil_k}", f"{fmt_brl(ceil_k - 999)} a {fmt_brl(ceil_k)}")
+
+
 def _format_offer_tg_html(o: Offer, prev_notified: Optional[float] = None) -> str:
     ram_txt = f"{o.ram_gb} GB RAM" if o.ram_gb else "RAM n/d"
     if (o.ram_free_slots or 0) >= 1:
@@ -1829,39 +1839,61 @@ def send_optional_alerts(
     if not alerts and not comm_alerts and not force_test:
         return
 
-    sep = "\n\n━━━━━━━━━━━━━━━━━━\n"
-    blocks: List[str] = []
+    card_sep = "\n\n──────────────\n"
+    grouped_tg: Dict[int, Tuple[str, str, List[Tuple[float, str]]]] = {}
+
+    def _add_tg_item(price_val: Optional[float], card_str: str) -> None:
+        t_num, t_lbl, t_sub = get_price_tier(price_val)
+        bucket = grouped_tg.setdefault(t_num, (t_lbl, t_sub, []))
+        bucket[2].append((price_val or 999999.0, card_str))
+
     if force_test and not alerts and not comm_alerts:
         in_stock = sorted(
             [o for o in offers if o.in_stock and o.price_pix],
-            key=lambda x: (-x.score, x.effective_16gb or 999999),
+            key=lambda x: (-x.score, x.price_pix or 999999),
         )
         header = (
             f"✅ <b>Monitor Black Friday</b> • {html.escape(run_ts[-11:])}\n"
-            f"<i>Prévia do novo layout ({len(in_stock)} em estoque | {len(comm_deals)} na comunidade)</i>"
+            f"<i>Ofertas categorizadas por faixa ({len(in_stock)} em estoque | {len(comm_deals)} comunidade)</i>"
         )
-        for o in in_stock[:5]:
-            blocks.append(_format_offer_tg_html(o, None))
+        # Seleciona os melhores destaques distribuidos entre -6000, -7000, -8000, -9000, -10000...
+        per_tier_count: Dict[int, int] = {}
+        picked = 0
+        for o in in_stock:
+            tn, _, _ = get_price_tier(o.price_pix)
+            limit_per_tier = 2 if tn <= 7000 else 1
+            if per_tier_count.get(tn, 0) < limit_per_tier and picked < 7:
+                _add_tg_item(o.price_pix, _format_offer_tg_html(o, None))
+                per_tier_count[tn] = per_tier_count.get(tn, 0) + 1
+                picked += 1
         comm_top = sorted([d for d in comm_deals if d.price], key=lambda x: (x.price or 999999, -x.temp_num))
         if comm_top:
-            blocks.append(_format_comm_tg_html(comm_top[0]))
+            _add_tg_item(comm_top[0].price, _format_comm_tg_html(comm_top[0]))
     else:
-        alerts.sort(key=lambda x: (-x[0].score, x[0].effective_16gb or 999999))
+        alerts.sort(key=lambda x: (-x[0].score, x[0].price_pix or 999999))
         total_n = len(alerts) + len(comm_alerts)
         header = (
             f"🔥 <b>Monitor Black Friday</b> • {html.escape(run_ts[-11:])}\n"
-            f"<i>{total_n} oferta(s) de destaque detectada(s) agora</i>"
+            f"<i>{total_n} destaque(s) categorizados por faixa de preço</i>"
         )
-        for o, prev_p in alerts[:5]:
-            blocks.append(_format_offer_tg_html(o, prev_p))
+        for o, prev_p in alerts[:7]:
+            _add_tg_item(o.price_pix, _format_offer_tg_html(o, prev_p))
         for d in comm_alerts[:3]:
-            blocks.append(_format_comm_tg_html(d))
+            _add_tg_item(d.price, _format_comm_tg_html(d))
 
-    footer = '\n\n📊 <a href="https://hcondotta.github.io/monitor-notebooks-black-friday/">Abrir Painel Completo &amp; Filtros ↗</a>'
+    footer = '\n\n📊 <a href="https://hcondotta.github.io/monitor-notebooks-black-friday/">Abrir Painel Completo &amp; Faixas ↗</a>'
     msg_html = header
-    for blk in blocks:
-        if len(msg_html) + len(sep) + len(blk) + len(footer) <= 4050:
-            msg_html += sep + blk
+    for t_num in sorted(grouped_tg.keys()):
+        t_lbl, t_sub, items_list = grouped_tg[t_num]
+        items_list.sort(key=lambda x: x[0])
+        sub_txt = f" <i>({html.escape(t_sub)})</i>" if t_sub else ""
+        sec_hdr = f"\n\n🏷️ <b>{html.escape(t_lbl.upper())}</b>{sub_txt}\n━━━━━━━━━━━━━━━━━━\n"
+        if len(msg_html) + len(sec_hdr) + len(items_list[0][1]) + len(footer) > 4050:
+            break
+        msg_html += sec_hdr + items_list[0][1]
+        for _, c_html in items_list[1:]:
+            if len(msg_html) + len(card_sep) + len(c_html) + len(footer) <= 4050:
+                msg_html += card_sep + c_html
     msg_html += footer
     msg_plain = BeautifulSoup(msg_html, "lxml").get_text("\n")
     sent_ok = False
@@ -1993,12 +2025,24 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
     n_runs = len(runs)
     first_run = runs[0]["ts"] if runs else run_ts
 
+    # Agrupamento dinamico por faixa (-6000, -7000, -8000, -9000, -10000...)
+    tiers_map: Dict[int, Tuple[str, str, List[Offer]]] = {}
+    for o in in_stock:
+        tn, tlbl, tsub = get_price_tier(o.price_pix)
+        bkt = tiers_map.setdefault(tn, (tlbl, tsub, []))
+        bkt[2].append(o)
+    sorted_tier_keys = sorted(tiers_map.keys())
+    for tn in sorted_tier_keys:
+        tiers_map[tn][2].sort(key=lambda o: (-o.score, o.price_pix or 999999))
+
     # --- MARKDOWN ---
+    tier_summary_md = " | ".join(f"**{tiers_map[tn][0]}:** `{len(tiers_map[tn][2])}`" for tn in sorted_tier_keys)
     md: List[str] = [
         "# Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)",
         "",
         f"- **Última atualização:** `{run_ts}` | **Rodadas:** `{n_runs}` (desde `{first_run}`)",
-        f"- **Catálogo em estoque:** `{len(in_stock)}` | **Imperdíveis:** `{len(imperdiveis)}` | **Boas promoções:** `{len(boas)}` | **≤ R$ 8.000:** `{len(abaixo_8k)}` | **16 GB + 1 slot livre:** `{len(ram16_free)}` | **Radar Comunidade:** `{len(comm_sorted)}`",
+        f"- **Catálogo em estoque:** `{len(in_stock)}` | **Imperdíveis:** `{len(imperdiveis)}` | **Boas promoções:** `{len(boas)}` | **16 GB + 1 slot livre:** `{len(ram16_free)}` | **Radar Comunidade:** `{len(comm_sorted)}`",
+        f"- **Por faixa Pix:** {tier_summary_md}",
         "",
     ]
 
@@ -2023,8 +2067,11 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
         lines.append("")
         return lines
 
-    md.append("## 1. Destaques Imperdíveis & Boas Promoções")
-    md.extend(md_table(imperdiveis + boas, limit=20))
+    md.append("## 1. Ofertas por Faixa de Preço (-6000, -7000, -8000, -9000...)")
+    for tn in sorted_tier_keys:
+        tlbl, tsub, titems = tiers_map[tn]
+        md.append(f"### 🏷️ {tlbl} ({tsub}) — {len(titems)} notebook(s)")
+        md.extend(md_table(titems, limit=15))
 
     md.append("## 2. Radar da Comunidade (Pelando, Adrenaline FOR SALE! & Boletando)")
     if comm_sorted:
@@ -2116,11 +2163,12 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
             alt_html = f'<div class="alt-wrap">Outras: {" ".join(alt_links[:3])}</div>' if alt_links else ""
 
             stores_list = "|".join({o.store_name} | {a["store"] for a in o.alt_stores})
-            search_blob = f"{o.title} {o.brand} {o.sku} {o.cpu} {o.gpu} {o.os_name} {stores_list} {o.coupon_info} {o.ram_layout}".lower()
+            t_num, t_lbl, _ = get_price_tier(o.price_pix)
+            search_blob = f"{o.title} {o.brand} {o.sku} {o.cpu} {o.gpu} {o.os_name} {stores_list} {o.coupon_info} {o.ram_layout} {t_lbl}".lower()
             free_num = o.ram_free_slots if o.ram_free_slots is not None else -1
 
             out.append(
-                f"""<tr data-gpu="{html.escape(o.gpu)}" data-price="{int(o.effective_16gb or 999999)}" data-pix="{int(o.price_pix or 999999)}" data-ram="{o.ram_gb or 0}" data-free="{free_num}" data-tgp="{o.tgp_w or 0}" data-score="{o.score}" data-diff="{diff_sort}" data-stores="{html.escape(stores_list)}" data-new="{'1' if o.is_new_or_dropped else '0'}" data-search="{html.escape(search_blob)}">
+                f"""<tr data-gpu="{html.escape(o.gpu)}" data-tier="{t_num}" data-price="{int(o.effective_16gb or 999999)}" data-pix="{int(o.price_pix or 999999)}" data-ram="{o.ram_gb or 0}" data-free="{free_num}" data-tgp="{o.tgp_w or 0}" data-score="{o.score}" data-diff="{diff_sort}" data-stores="{html.escape(stores_list)}" data-new="{'1' if o.is_new_or_dropped else '0'}" data-search="{html.escape(search_blob)}">
                 <td class="num" data-sort="{o.score}"><b>{o.score}</b></td>
                 <td data-sort="{html.escape(o.verdict)}"><span class="badge {badge_cls(o.verdict)}">{html.escape(o.verdict)}</span></td>
                 <td data-sort="{html.escape(o.gpu)}"><span class="badge {gpu_cls(o.gpu)}">{html.escape(o.gpu)}</span><div class="sub">{html.escape(o.vram_type)}</div></td>
@@ -2131,7 +2179,7 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
                 </td>
                 <td class="c" data-sort="{(o.ram_gb or 0) * 10 + max(0, free_num)}"><b>{ram_lbl}</b><div class="sub">{ram_sub}</div>{slot_badge}</td>
                 <td class="c" data-sort="{o.tgp_w or 0}"><span class="badge {tgp_cls}" title="{html.escape(o.tgp_note)}">{tgp_lbl}</span></td>
-                <td class="num price" data-sort="{int(o.price_pix or 999999)}">{fmt_brl(o.price_pix)}{cb_inst_html}</td>
+                <td class="num price" data-sort="{int(o.price_pix or 999999)}">{fmt_brl(o.price_pix)}<div class="sub">{html.escape(t_lbl)}</div>{cb_inst_html}</td>
                 <td class="num" data-sort="{int(o.effective_16gb or 999999)}"><b>{fmt_brl(o.effective_16gb)}</b></td>
                 <td class="c" data-sort="{diff_sort}">
                     <div>Hist: {fmt_brl(o.hist_min)} ({diff_lbl})</div>
@@ -2153,9 +2201,10 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
     comm_rows = []
     for d in comm_sorted[:35]:
         t_cls = "b-green" if d.temp_num >= 300 else ("b-blue" if d.temp_num >= 100 else "b-amber")
+        _, d_tlbl, _ = get_price_tier(d.price)
         comm_rows.append(
             f"""<tr>
-            <td class="num price" data-sort="{int(d.price or 999999)}">{fmt_brl(d.price)}</td>
+            <td class="num price" data-sort="{int(d.price or 999999)}">{fmt_brl(d.price)}<div class="sub">{html.escape(d_tlbl)}</div></td>
             <td class="c" data-sort="{d.temp_num}"><span class="badge {t_cls}">{html.escape(d.temperature)}</span></td>
             <td class="c" data-sort="{d.age_hours:.2f}">{html.escape(d.posted_ago)}</td>
             <td data-sort="{html.escape(d.gpu)}"><span class="badge {gpu_cls(d.gpu)}">{html.escape(d.gpu)}</span></td>
@@ -2194,11 +2243,42 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
       <th class="sortable" data-type="text">Notebook &amp; Alertas</th>
       <th class="sortable" data-type="num">RAM &amp; Slots</th>
       <th class="sortable" data-type="num">TGP</th>
-      <th class="sortable" data-type="num">Pix / Cashback</th>
+      <th class="sortable" data-type="num">Pix / Faixa</th>
       <th class="sortable" data-type="num">Efetivo 16GB+</th>
       <th class="sortable" data-type="num">Histórico / Noite</th>
       <th class="sortable" data-type="text">Lojas &amp; Cupom</th>
     </tr></thead>"""
+
+    tier_nav_pills = []
+    tier_sections = []
+    tier_select_opts = []
+    for tn in sorted_tier_keys:
+        tlbl, tsub, titems = tiers_map[tn]
+        n_good = sum(1 for x in titems if x.verdict in ("IMPERDÍVEL", "BOA PROMOÇÃO"))
+        good_tag = f" • {n_good} destaque(s)" if n_good else ""
+        tier_nav_pills.append(
+            f'<a class="tier-pill" href="#faixa-{tn}">🏷️ {html.escape(tlbl)} <span>({len(titems)})</span></a>'
+        )
+        tier_select_opts.append(
+            f'<option value="{tn}">{html.escape(tlbl)} ({html.escape(tsub)}) — {len(titems)}</option>'
+        )
+        open_attr = " open" if tn <= 10000 else ""
+        rows_tier = render_rows(titems)
+        tier_sections.append(
+            f"""<details class="tier-box" id="faixa-{tn}"{open_attr}>
+            <summary>
+              <span>🏷️ <b>{html.escape(tlbl)}</b> <span class="tier-sub">({html.escape(tsub)})</span></span>
+              <span class="tier-cnt">{len(titems)} modelo(s){good_tag}</span>
+            </summary>
+            <div class="tbl-wrap"><table class="sortable-table">
+              {std_thead}
+              <tbody>{rows_tier}</tbody>
+            </table></div>
+          </details>"""
+        )
+    tier_nav_html = "\n    ".join(tier_nav_pills)
+    tier_sections_html = "\n  ".join(tier_sections) or empty_top_html
+    tier_opts_html = "\n      ".join(tier_select_opts)
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="pt-BR">
@@ -2220,6 +2300,16 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
   .nav a.dl:hover {{ background:#047857; color:#fff; }}
   .nav a.hot {{ background:#7c2d12; color:#fed7aa; border-color:#9a3412; }}
   .nav a.hot:hover {{ background:#c2410c; color:#fff; }}
+  .tier-bar {{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; align-items:center; background:#172033; padding:10px 12px; border-radius:10px; border:1px solid #334155; }}
+  .tier-bar .lbl {{ font-size:12px; color:#94a3b8; font-weight:600; margin-right:4px; }}
+  .tier-pill {{ background:#0f172a; color:#6ee7b7; text-decoration:none; border:1px solid #059669; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:700; }}
+  .tier-pill span {{ color:#94a3b8; font-weight:500; }}
+  .tier-pill:hover {{ background:#065f46; color:#fff; }}
+  .tier-box {{ background:#1e293b; border:1px solid #334155; border-radius:10px; margin-bottom:14px; overflow:hidden; }}
+  .tier-box summary {{ cursor:pointer; padding:11px 14px; background:#162235; display:flex; justify-content:space-between; align-items:center; font-size:15px; color:#f8fafc; list-style:none; }}
+  .tier-box summary:hover {{ background:#1e3a8a; }}
+  .tier-sub {{ font-size:12px; color:#94a3b8; font-weight:400; margin-left:6px; }}
+  .tier-cnt {{ font-size:12px; color:#93c5fd; font-weight:600; }}
   .tbl-wrap {{ overflow-x:auto; border-radius:10px; }}
   .kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; margin-bottom:20px; }}
   .kpi {{ background:#1e293b; border:1px solid #334155; border-radius:10px; padding:14px; }}
@@ -2275,11 +2365,12 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
   <div class="meta">Última atualização: <b>{run_ts}</b> • Rodadas: <b>{n_runs}</b> (desde {first_run}) • Fontes: QNC (Multi-lojas), Pelando, Adrenaline FOR SALE!, Boletando, BenchPromos, Acer Store, Loja ASUS, Avell e NAVE</div>
 
   <div class="nav">
-    <a href="#destaques">1. Destaques ({len(imperdiveis) + len(boas)})</a>
-    <a class="hot" href="#comunidade">🔥 2. Radar Pelando, Adrenaline &amp; Boletando ({len(comm_sorted)})</a>
-    <a href="#ram16">3. 16 GB + 1 Slot Livre ({len(ram16_free)})</a>
-    <a href="#madrugada">4. Menores da Madrugada</a>
-    <a href="#catalogo">5. Catálogo Completo ({len(in_stock)})</a>
+    <a href="#faixas">1. Ofertas por Faixa (-6000, -7000...)</a>
+    <a href="#destaques">2. Top Destaques ({len(imperdiveis) + len(boas)})</a>
+    <a class="hot" href="#comunidade">🔥 3. Radar Pelando, Adrenaline &amp; Boletando ({len(comm_sorted)})</a>
+    <a href="#ram16">4. 16 GB + 1 Slot Livre ({len(ram16_free)})</a>
+    <a href="#madrugada">5. Menores da Madrugada</a>
+    <a href="#catalogo">6. Catálogo Completo ({len(in_stock)})</a>
     <a class="dl" href="notebooks_8gb_vram_rtx_radeon_brasil_2026.xlsx" download>⬇ Planilha Excel (.xlsx)</a>
     <a class="dl" href="historico_precos.csv" download>⬇ Histórico (.csv)</a>
   </div>
@@ -2293,16 +2384,24 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
     <div class="kpi"><div class="v">{len(in_stock)}</div><div class="l">Total único em estoque</div></div>
   </div>
 
-  <h2 id="destaques">1. Destaques que Valem a Pena AGORA <span class="hint">Clique em qualquer coluna para ordenar ▲/▼</span></h2>
+  <div class="tier-bar">
+    <span class="lbl">Ir direto p/ faixa:</span>
+    {tier_nav_html}
+  </div>
+
+  <h2 id="faixas">1. Ofertas Categorizadas por Faixa de Preço (-6000, -7000, -8000, -9000...) <span class="hint">Clique na faixa para recolher/expandir ou nas colunas para ordenar ▲/▼</span></h2>
+  {tier_sections_html}
+
+  <h2 id="destaques">2. Resumo Geral — Destaques que Valem a Pena AGORA <span class="hint">Clique em qualquer coluna para ordenar ▲/▼</span></h2>
   <div class="tbl-wrap"><table class="sortable-table">
     {std_thead}
     <tbody>{top_rows_html or empty_top_html}</tbody>
   </table></div>
 
-  <h2 id="comunidade">🔥 2. Radar da Comunidade — Pelando, Adrenaline (FOR SALE!) &amp; Boletando <span class="hint">Ofertas relâmpago, fórum e cupons — clique nas colunas para ordenar por Preço, Temperatura ou Idade</span></h2>
+  <h2 id="comunidade">🔥 3. Radar da Comunidade — Pelando, Adrenaline (FOR SALE!) &amp; Boletando <span class="hint">Ofertas relâmpago, fórum e cupons — clique nas colunas para ordenar por Preço, Temperatura ou Idade</span></h2>
   <div class="tbl-wrap"><table class="sortable-table">
     <thead><tr>
-      <th class="sortable" data-type="num">Preço</th>
+      <th class="sortable" data-type="num">Preço / Faixa</th>
       <th class="sortable" data-type="num">Temp. (°)</th>
       <th class="sortable" data-type="num">Postado há</th>
       <th class="sortable" data-type="text">GPU</th>
@@ -2313,13 +2412,13 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
     <tbody>{comm_rows_html}</tbody>
   </table></div>
 
-  <h2 id="ram16">3. Notebooks com 16 GB de RAM e 1 Slot Livre (Fácil Upgrade p/ 32 GB) <span class="hint">Apenas modelos com 1x 16 GB + slot vazio em estoque</span></h2>
+  <h2 id="ram16">4. Notebooks com 16 GB de RAM e 1 Slot Livre (Fácil Upgrade p/ 32 GB) <span class="hint">Apenas modelos com 1x 16 GB + slot vazio em estoque</span></h2>
   <div class="tbl-wrap"><table class="sortable-table">
     {std_thead}
     <tbody>{ram16_rows_html or empty_ram16_html}</tbody>
   </table></div>
 
-  <h2 id="madrugada">4. Menores Preços Registrados no Monitor (≤ R$ 8.500 — inclui ofertas relâmpago) <span class="hint">Clique nas colunas para ordenar</span></h2>
+  <h2 id="madrugada">5. Menores Preços Registrados no Monitor (≤ R$ 8.500 — inclui ofertas relâmpago) <span class="hint">Clique nas colunas para ordenar</span></h2>
   <div class="tbl-wrap"><table class="sortable-table">
     <thead><tr>
       <th class="sortable" data-type="num">Menor Preço</th>
@@ -2332,8 +2431,13 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
     <tbody>{overnight_rows_html}</tbody>
   </table></div>
 
-  <h2 id="catalogo">5. Catálogo Completo em Estoque (Filtros por GPU, Loja, RAM e Ordenação)</h2>
+  <h2 id="catalogo">6. Catálogo Completo em Estoque (Filtros por Faixa, GPU, Loja, RAM e Ordenação)</h2>
   <div class="filters">
+    <select id="tierFilter" onchange="applyFilters()" title="Filtrar por categoria de preço">
+      <option value="ALL">Faixa: Todas</option>
+      {tier_opts_html}
+    </select>
+
     <button class="gpu-btn active" onclick="setGpu('ALL', this)">Todas GPUs</button>
     <button class="gpu-btn" onclick="setGpu('RTX 5060', this)">RTX 5060</button>
     <button class="gpu-btn" onclick="setGpu('RTX 5050', this)">RTX 5050</button>
@@ -2356,7 +2460,7 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
 
     <label><input type="checkbox" id="onlyFullPower" onchange="applyFilters()"> Só Full Power (≥100 W)</label>
 
-    <input id="maxPrice" type="number" placeholder="Teto R$" value="8000" oninput="applyFilters()" style="width:100px">
+    <input id="maxPrice" type="number" placeholder="Teto R$ opcional" value="" oninput="applyFilters()" style="width:125px">
     <button onclick="document.getElementById('maxPrice').value=''; applyFilters();">Sem teto</button>
     <input id="searchBox" type="text" placeholder="Buscar (TUF, Nitro, Linux...)" oninput="applyFilters()" style="width:180px">
 
@@ -2422,6 +2526,7 @@ function setGpu(g, btn) {{
 }}
 function applyFilters() {{
   const maxP = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+  const tierF = document.getElementById('tierFilter').value;
   const storeF = document.getElementById('storeFilter').value;
   const ramF = document.getElementById('ramFilter').value;
   const onlyFP = document.getElementById('onlyFullPower').checked;
@@ -2430,6 +2535,7 @@ function applyFilters() {{
   document.querySelectorAll('#allTable tbody tr').forEach(tr => {{
     total++;
     const g = tr.dataset.gpu;
+    const tier = tr.dataset.tier || '';
     const p = parseFloat(tr.dataset.price);
     const ram = parseInt(tr.dataset.ram || '0', 10);
     const free = parseInt(tr.dataset.free || '-1', 10);
@@ -2437,6 +2543,7 @@ function applyFilters() {{
     const stores = (tr.dataset.stores || '').split('|');
     const blob = tr.dataset.search || '';
     const okG = (curGpu === 'ALL' || (curGpu === 'RADEON' ? g.startsWith('RX') : g === curGpu));
+    const okT = (tierF === 'ALL' || tier === tierF);
     const okP = (p <= maxP);
     const okS = (storeF === 'ALL' || stores.includes(storeF));
     const okFP = (!onlyFP || tgp >= 100);
@@ -2445,7 +2552,7 @@ function applyFilters() {{
     if (ramF === '16FREE') okR = (ram === 16 && free >= 1);
     else if (ramF === 'ANYFREE') okR = (free >= 1);
     else if (ramF === '16PLUS') okR = (ram >= 16);
-    const vis = (okG && okP && okS && okFP && okQ && okR);
+    const vis = (okG && okT && okP && okS && okFP && okQ && okR);
     tr.style.display = vis ? '' : 'none';
     if (vis) shown++;
   }});
@@ -2496,9 +2603,9 @@ def update_excel(offers: List[Offer], comm_deals: List[CommunityDeal], run_ts: s
         "Score", "Status BF", "GPU", "VRAM", "Marca", "Modelo", "CPU",
         "RAM (GB)", "Slots Livres", "Layout RAM", "SSD (GB)", "TGP Est. (W)", "Sistema",
         "Preço Pix (R$)", "Líq. c/ Cashback", "Efetivo 16GB+", "Menor Hist. QNC", "Var. QNC (%)",
-        "Menor da Madrugada", "Loja", "Cupom", "Fonte", "Link / Outras Lojas"
+        "Menor da Madrugada", "Loja", "Cupom", "Fonte", "Faixa Preço", "Link / Outras Lojas"
     ]
-    widths = [8, 18, 12, 10, 12, 34, 24, 10, 12, 24, 10, 12, 13, 15, 15, 15, 15, 12, 16, 16, 20, 18, 44]
+    widths = [8, 18, 12, 10, 12, 34, 24, 10, 12, 24, 10, 12, 13, 15, 15, 15, 15, 12, 16, 16, 20, 18, 16, 44]
 
     ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(headers))
     ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=len(headers))
@@ -2527,13 +2634,14 @@ def update_excel(offers: List[Offer], comm_deals: List[CommunityDeal], run_ts: s
     for i, o in enumerate(in_stock):
         r = 5 + i
         bg = white if i % 2 == 0 else zebra
+        _, o_tlbl, _ = get_price_tier(o.price_pix)
         row_vals = [
             o.score, o.verdict, o.gpu, o.vram_type, o.brand, o.title, o.cpu,
             o.ram_gb, o.ram_free_slots, o.ram_layout, o.ssd_gb, o.tgp_w, o.os_name,
             o.price_pix, o.net_cashback_price, o.effective_16gb, o.hist_min,
             (o.qnc_diff_pct / 100.0) if o.qnc_diff_pct is not None else None,
             o.overnight_min, o.store_name, o.coupon_info, o.source,
-            o.all_stores_summary or o.url,
+            o_tlbl, o.all_stores_summary or o.url,
         ]
         for ci, val in enumerate(row_vals, start=1):
             c = ws.cell(r, ci, val)
@@ -2557,10 +2665,12 @@ def update_excel(offers: List[Offer], comm_deals: List[CommunityDeal], run_ts: s
                 else:
                     c.fill = PatternFill("solid", fgColor="FEF9C3")
                     c.font = Font(name="Calibri", size=10, bold=True, color="854D0E")
-            elif ci in (3, 4, 5, 13, 20, 22):
+            elif ci in (3, 4, 5, 13, 20, 22, 23):
                 c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
                 if ci == 3:
                     c.font = Font(name="Calibri", size=10, bold=True, color="065F46" if "5060" in o.gpu else "1E3A8A")
+                elif ci == 23:
+                    c.font = Font(name="Calibri", size=10, bold=True, color="1E3A8A")
             elif ci in (8, 11):
                 c.number_format = '0" GB"'
                 c.alignment = Alignment(horizontal="center", vertical="center")
@@ -2590,7 +2700,7 @@ def update_excel(offers: List[Offer], comm_deals: List[CommunityDeal], run_ts: s
             elif ci == 18:
                 c.number_format = "+0.0%;-0.0%;0.0%"
                 c.alignment = Alignment(horizontal="center", vertical="center")
-            elif ci == 23 and o.url:
+            elif ci == 24 and o.url:
                 c.hyperlink = o.url
                 c.font = Font(name="Calibri", size=9.5, color="1D4ED8", underline="single")
                 c.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
