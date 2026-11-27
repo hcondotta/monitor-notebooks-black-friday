@@ -1,5 +1,8 @@
 # Monitor de Preços — Notebooks 8 GB VRAM no Brasil (Black Friday 2026)
 
+🔗 **Painel ao vivo (atualizado automaticamente a cada 30 min via GitHub Actions):**  
+https://hcondotta.github.io/monitor-notebooks-black-friday/
+
 Monitor automatizado em Python + planilhas comparativas de notebooks com **8 GB de VRAM** (NVIDIA RTX 4060, 5050, 5060, 4070, 5070 e equivalentes AMD Radeon) vendidos no Brasil.
 
 ## O que o projeto faz

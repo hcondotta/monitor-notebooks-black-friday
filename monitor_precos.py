@@ -1166,6 +1166,9 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
   .nav {{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }}
   .nav a {{ background:#1e293b; color:#93c5fd; text-decoration:none; border:1px solid #334155; border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; }}
   .nav a:hover {{ background:#2563eb; color:#fff; border-color:#3b82f6; }}
+  .nav a.dl {{ background:#065f46; color:#a7f3d0; border-color:#047857; }}
+  .nav a.dl:hover {{ background:#047857; color:#fff; }}
+  .tbl-wrap {{ overflow-x:auto; border-radius:10px; }}
   .kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-bottom:20px; }}
   .kpi {{ background:#1e293b; border:1px solid #334155; border-radius:10px; padding:14px; }}
   .kpi .v {{ font-size:24px; font-weight:700; color:#fff; }}
@@ -1219,6 +1222,8 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
     <a href="#ram16">2. 16 GB RAM + 1 Slot Livre ({len(ram16_free)})</a>
     <a href="#madrugada">3. Menores da Madrugada</a>
     <a href="#catalogo">4. Catálogo Completo ({len(in_stock)})</a>
+    <a class="dl" href="notebooks_8gb_vram_rtx_radeon_brasil_2026.xlsx" download>⬇ Planilha Excel (.xlsx)</a>
+    <a class="dl" href="historico_precos.csv" download>⬇ Histórico (.csv)</a>
   </div>
 
   <div class="kpis">
@@ -1231,19 +1236,19 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
   </div>
 
   <h2 id="destaques">1. Destaques que Valem a Pena AGORA <span class="hint">Clique em qualquer coluna para ordenar</span></h2>
-  <table class="sortable-table">
+  <div class="tbl-wrap"><table class="sortable-table">
     {std_thead}
     <tbody>{top_rows_html or '<tr><td colspan="10" class="c">Nenhuma oferta com score >= 62 nesta rodada.</td></tr>'}</tbody>
-  </table>
+  </table></div>
 
   <h2 id="ram16">2. Notebooks com 16 GB de RAM e 1 Slot Livre (Fácil Upgrade p/ 32 GB) <span class="hint">Apenas modelos com 1x 16 GB + slot vazio em estoque</span></h2>
-  <table class="sortable-table">
+  <div class="tbl-wrap"><table class="sortable-table">
     {std_thead}
     <tbody>{ram16_rows_html or '<tr><td colspan="10" class="c">Nenhum modelo 16 GB com 1 slot livre em estoque nesta rodada.</td></tr>'}</tbody>
-  </table>
+  </table></div>
 
   <h2 id="madrugada">3. Menores Preços Registrados na Madrugada (≤ R$ 8.500 — inclui ofertas relâmpago) <span class="hint">Clique nas colunas para ordenar</span></h2>
-  <table class="sortable-table">
+  <div class="tbl-wrap"><table class="sortable-table">
     <thead><tr>
       <th class="sortable" data-type="num">Menor Preço</th>
       <th class="sortable" data-type="text">Horário</th>
@@ -1253,7 +1258,7 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
       <th class="sortable" data-type="text">Loja / Cupom</th>
     </tr></thead>
     <tbody>{"".join(overnight_rows) or '<tr><td colspan="6" class="c">Sem registros ainda.</td></tr>'}</tbody>
-  </table>
+  </table></div>
 
   <h2 id="catalogo">4. Catálogo Completo em Estoque (Filtros + Ordenação Rápida)</h2>
   <div class="filters">
@@ -1287,10 +1292,10 @@ def generate_reports(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
     </select>
     <span id="visibleCount" class="count-pill"></span>
   </div>
-  <table id="allTable" class="sortable-table">
+  <div class="tbl-wrap"><table id="allTable" class="sortable-table">
     {std_thead}
     <tbody>{all_rows_html}</tbody>
-  </table>
+  </table></div>
 </div>
 <script>
 // Ordenacao generica clicando em qualquer cabecalho de qualquer tabela
