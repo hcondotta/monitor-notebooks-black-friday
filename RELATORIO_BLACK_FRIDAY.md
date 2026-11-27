@@ -1,8 +1,8 @@
 # Monitor Black Friday — Notebooks 8 GB VRAM
 
-- **Última atualização:** `2026-11-27 10:00`
-- **Rodadas registradas:** `22` (desde `2026-11-27 00:36`)
-- **Em estoque agora:** `80` ofertas | **Imperdíveis:** `8` | **Boas promoções:** `12` | **Abaixo de R$ 8.000:** `24` | **16 GB + 1 slot livre:** `10`
+- **Última atualização:** `2026-11-27 10:06`
+- **Rodadas registradas:** `23` (desde `2026-11-27 00:36`)
+- **Em estoque agora:** `80` ofertas | **Imperdíveis:** `8` | **Boas promoções:** `10` | **Abaixo de R$ 8.000:** `24` | **16 GB + 1 slot livre:** `10`
 
 ## 1. Destaques Imperdíveis & Boas Promoções (Ordenado por Score)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Madrugada | Loja & Cupom |
@@ -25,8 +25,6 @@
 | **64** | BOA PROMOÇÃO | **RTX 5060** | Lenovo Legion 5i 83N20000BO | 1x 16 GB + 1 slot livre | 115 W | **R$ 11.831** | R$ 11.831 | QNC: R$ 11.831 / Noite: R$ 11.831 | [Lenovo](https://www.lenovo.com/br/pt/p/laptops/legion-laptops/legion-5-series/lenovo-legion-5i-gen-10-15-inch-intel/83n20000bo) (`AMIGOLENOVO (-4%)`) |
 | **64** | BOA PROMOÇÃO | **RTX 5070** | Lenovo Legion 5i 83N20003BO | 2x 16 GB + 0 livres | 115 W | **R$ 15.503** | R$ 15.503 | QNC: R$ 15.503 / Noite: R$ 15.503 | [Lenovo](https://www.lenovo.com/br/pt/p/laptops/legion-laptops/legion-5-series/lenovo-legion-5i-gen-10-15-inch-intel/83n20003bo) (`AMIGOLENOVO (-4%)`) |
 | **64** | BOA PROMOÇÃO | **RTX 5070** | Lenovo Legion 5i 83N20004BO | 2x 16 GB + 0 livres | 115 W | **R$ 15.911** | R$ 15.911 | QNC: R$ 15.911 / Noite: R$ 15.911 | [Lenovo](https://www.lenovo.com/br/pt/p/laptops/legion-laptops/legion-5-series/lenovo-legion-5i-gen-10-15-inch-intel/83n20004bo) (`AMIGOLENOVO (-4%)`) |
-| **62** | BOA PROMOÇÃO | **RTX 5050** | Avell Storm 550 MN000124 | 1x 16 GB + 1 slot livre | 115 W | **R$ 9.364** | R$ 9.364 | QNC: R$ 8.509 / Noite: R$ 9.364 | [Avell](https://avell.com.br/storm-550-intel-core-i7-14650hx-rtx5050) (`avell_QNC`) |
-| **62** | BOA PROMOÇÃO | **RTX 5060** | Avell Storm 560 MN000127 | 1x 8 GB + 1 slot livre | 115 W | **R$ 9.499** | R$ 9.849 | QNC: R$ 8.663 / Noite: R$ 9.499 | [Avell](https://avell.com.br/storm-560-intel-core-i7-14650hx-rtx5060) |
 
 ## 2. Notebooks com 16 GB de RAM e 1 Slot Livre (Fácil Upgrade p/ 32 GB)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Madrugada | Loja & Cupom |
@@ -37,7 +35,7 @@
 | **19** | Preço Normal / Caro | **RTX 5050** | Lenovo LOQ Essential 83UXS00100 | 1x 16 GB + 1 slot livre | 65 W | **R$ 7.267** | R$ 7.267 | QNC: R$ 6.527 / Noite: R$ 7.267 | [Shopee](https://s.shopee.com.br/AUveipB8gT) |
 | **16** | Preço Normal / Caro | **RTX 5050** | Lenovo LOQ Essential 83UX000BBO | 1x 16 GB + 1 slot livre | 65 W | **R$ 7.635** | R$ 7.635 | QNC: R$ 6.853 / Noite: R$ 7.635 | [Shopee](https://s.shopee.com.br/5VWypk6IGK) |
 | **16** | Preço Normal / Caro | **RTX 5060** | Lenovo LOQ Essential 83UX0006BO | 1x 16 GB + 1 slot livre | 65 W | **R$ 7.819** | R$ 7.819 | QNC: R$ 7.060 / Noite: R$ 7.819 | [Shopee](https://s.shopee.com.br/5LDYdPL0H0) |
-| **62** | BOA PROMOÇÃO | **RTX 5050** | Avell Storm 550 MN000124 | 1x 16 GB + 1 slot livre | 115 W | **R$ 9.364** | R$ 9.364 | QNC: R$ 8.509 / Noite: R$ 9.364 | [Avell](https://avell.com.br/storm-550-intel-core-i7-14650hx-rtx5050) (`avell_QNC`) |
+| **50** | ACOMPANHAR | **RTX 5050** | Avell Storm 550 MN000124 | 1x 16 GB + 1 slot livre | 115 W | **R$ 9.364** | R$ 9.364 | QNC: R$ 8.509 / Noite: R$ 9.364 | [Avell](https://avell.com.br/storm-550-intel-core-i7-14650hx-rtx5050) (`avell_QNC`) |
 | **31** | Preço Normal / Caro | **RTX 4060** | Acer Aspire Nitro V15 ANV15-52-790M | 1x 16 GB + 1 slot livre | 75 W | **R$ 11.104** | R$ 11.104 | QNC: R$ 6.420 / Noite: R$ 10.834 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-gamer-acer-nitro-v15-anv15-52-790m-intel-core-i7-13620h-13g-16gb-ram-512gb-ssd-rtx4060-156/p/MLB54279932) |
 | **64** | BOA PROMOÇÃO | **RTX 5060** | Lenovo Legion 5i 83N20000BO | 1x 16 GB + 1 slot livre | 115 W | **R$ 11.831** | R$ 11.831 | QNC: R$ 11.831 / Noite: R$ 11.831 | [Lenovo](https://www.lenovo.com/br/pt/p/laptops/legion-laptops/legion-5-series/lenovo-legion-5i-gen-10-15-inch-intel/83n20000bo) (`AMIGOLENOVO (-4%)`) |
 | **28** | Preço Normal / Caro | **RTX 4060** | Acer Aspire Nitro V15 ANV15-52-96AQ | 1x 16 GB + 1 slot livre | 75 W | **R$ 12.517** | R$ 12.517 | QNC: R$ 6.799 / Noite: R$ 12.517 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-acer-nitro-v15-anv15-52-96aq-intel-core-i9-13900h-de-13-g-16gb-512gb-ssd-rtx4060-windows-11-home-156/p/MLB52361455) |
@@ -45,8 +43,6 @@
 ## 3. Quedas de Preço Detectadas Durante a Madrugada
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Madrugada | Loja & Cupom |
 |---:|---|---|---|---|---:|---:|---:|---|---|
-| **62** | BOA PROMOÇÃO | **RTX 5050** | Avell Storm 550 MN000124 | 1x 16 GB + 1 slot livre | 115 W | **R$ 9.364** | R$ 9.364 | QNC: R$ 8.509 / Noite: R$ 9.364 | [Avell](https://avell.com.br/storm-550-intel-core-i7-14650hx-rtx5050) (`avell_QNC`) |
-| **62** | BOA PROMOÇÃO | **RTX 5060** | Avell Storm 560 MN000127 | 1x 8 GB + 1 slot livre | 115 W | **R$ 9.499** | R$ 9.849 | QNC: R$ 8.663 / Noite: R$ 9.499 | [Avell](https://avell.com.br/storm-560-intel-core-i7-14650hx-rtx5060) |
 | **76** | BOA PROMOÇÃO | **RTX 5070** | Acer Predator Helios Neo 16 AI PHN16-73-96SW | 2x 16 GB + 0 livres | 115 W | **R$ 11.571** | R$ 11.571 | QNC: R$ 11.571 / Noite: R$ 11.571 | [Acer](https://br-store.acer.com/notebook-acer-phn16-73-96sw--cu9275hx--32gb--1tb-ssd--8g-gddr7--rtx5070--wnhasl64--black--lcd-16-nh-u2pal-002/p) (`BLACKACER12 (-12%)`) |
 | **87** | IMPERDÍVEL | **RTX 5060** | Acer Aspire Nitro V16 ANV16-I31-541M | 2x 8 GB + 0 livres | 75 W | **R$ 7.109** | R$ 7.109 | QNC: R$ 6.799 / Noite: R$ 7.109 | [Amazon](https://www.amazon.com.br/Notebook-Acer-ANV16-I31-541M-RTX5060-Windows/dp/B0HGS88G4X) (`300ACER (Prime) (-R$ 300)`) |
 | **50** | ACOMPANHAR | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-50ZU | 2x 8 GB + 0 livres | 75 W | **R$ 7.599** | R$ 7.599 | QNC: R$ 7.304 / Noite: R$ 7.599 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-gamer-acer-nitro-v16-anv16-i31-50zu-intel-core-5-210h-16gb-ram-512gb-ssd-rtx5050-windows-11-home-16/p/MLB78805079) (`400 OFF (-R$ 400)`) |
