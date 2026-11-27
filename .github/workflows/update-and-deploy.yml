@@ -5,6 +5,15 @@ on:
     # Roda a cada 30 minutos em horarios fora do pico do GitHub (:13 e :43 — evita fila de :00/:30)
     - cron: "13,43 * * * *"
   workflow_dispatch:
+    inputs:
+      local_community_b64:
+        description: "Ofertas comunitarias coletadas no PC local (JSON zlib+base64)"
+        required: false
+        default: ""
+      test_telegram:
+        description: "Enviar mensagem de teste no Telegram (true/false)"
+        required: false
+        default: "false"
   push:
     branches: ["main"]
     paths:
@@ -29,6 +38,8 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      LOCAL_COMMUNITY_B64: ${{ inputs.local_community_b64 }}
+      TEST_TELEGRAM: ${{ inputs.test_telegram }}
     steps:
       - name: Checkout do repositório
         uses: actions/checkout@v4

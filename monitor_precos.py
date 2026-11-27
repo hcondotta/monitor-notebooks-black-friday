@@ -1,37 +1,41 @@
 #!/usr/bin/env python3
 """
 Monitor de Precos Black Friday v2 — Notebooks 8 GB VRAM no Brasil
-8 fontes publicas coletadas em paralelo (HTTP limpo, sem bypass):
+9 fontes publicas coletadas em paralelo (HTTP limpo, sem bypass):
   1. Que Notebook Comprar (API REST WP — multi-lojas, cashback, parcelado, slots RAM)
   2. Avell Oficial (/notebooks/gamer e /notebooks/ion)
   3. BenchPromos (/notebooks paginas 1..8)
   4. Acer Store Oficial (VTEX Catalog API)
   5. Loja Oficial ASUS Brasil (Busca SSR)
   6. NAVE Oficial (Shopify products.json)
-  7. Pelando (SSR — Radar Comunitario de Ofertas Relampago e Temperatura)
+  7. Pelando (SSR — Radar Comunitario + sync local->GitHub Pages)
   8. Boletando (WP REST API — Curadoria de Ofertas e Cupons)
+  9. Forum Adrenaline — FOR SALE! (Feed RSS 2.0 oficial)
 """
 
 from __future__ import annotations
 
+import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 import hashlib
 import html
 import json
 import logging
 import math
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import time
-from dataclasses import dataclass, field
-from datetime import datetime, timedelta
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote, urljoin
+import zlib
 
 import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -103,6 +107,7 @@ logging.basicConfig(
     ],
 )
 log = logging.getLogger("monitor_precos")
+_RUNTIME_FLAGS: Dict[str, bool] = {"pelando_reachable": False}
 
 
 @dataclass
@@ -1123,6 +1128,7 @@ def fetch_pelando() -> List[CommunityDeal]:
     session = new_session()
     deals: List[CommunityDeal] = []
     seen = set()
+    cards_seen = 0
 
     queries = [
         "notebook rtx 5060",
@@ -1145,7 +1151,9 @@ def fetch_pelando() -> List[CommunityDeal]:
             log.warning("Pelando erro em '%s': %s", q, e)
             continue
 
-        for card in soup.select("div[class*='_deal-card_']"):
+        cards = soup.select("div[class*='_deal-card_']")
+        cards_seen += len(cards)
+        for card in cards:
             d_links = card.select("a[href*='/d/']")
             if not d_links:
                 continue
@@ -1209,8 +1217,183 @@ def fetch_pelando() -> List[CommunityDeal]:
                 )
             )
 
-    log.info("Pelando: %d ofertas ativas recentes coletadas.", len(deals))
+    _RUNTIME_FLAGS["pelando_reachable"] = cards_seen > 0
+    log.info("Pelando: %d ofertas ativas recentes coletadas (cards lidos=%d).", len(deals), cards_seen)
     return deals
+
+
+def fetch_adrenaline_forsale() -> List[CommunityDeal]:
+    """Monitora o feed RSS 2.0 oficial da secao FOR SALE! do Forum Adrenaline."""
+    session = new_session()
+    deals: List[CommunityDeal] = []
+    url = "https://forum.adrenaline.com.br/forums/for-sale.221/index.rss"
+    try:
+        r = session.get(url, timeout=14)
+        if not r.ok:
+            log.warning("Adrenaline FOR SALE RSS status %d", r.status_code)
+            return deals
+        soup = BeautifulSoup(r.content, "xml")
+    except Exception as e:
+        log.warning("Adrenaline FOR SALE RSS erro: %s", e)
+        return deals
+
+    items = soup.find_all("item")
+    now_utc = datetime.now(timezone.utc)
+    for it in items:
+        title_el = it.find("title")
+        link_el = it.find("link")
+        if not title_el or not link_el:
+            continue
+        title = html.unescape(title_el.get_text(" ", strip=True)).strip()
+        href = link_el.get_text(strip=True)
+        if not title or not href:
+            continue
+        if re.search(r"\[(encerrad[ao]|expirad[ao]|esgotad[ao])\]", title, re.I):
+            continue
+        if not is_laptop_title(title):
+            continue
+
+        enc_el = it.find("encoded") or it.find("description")
+        raw_body = enc_el.get_text() if enc_el else ""
+        body_txt = " ".join(BeautifulSoup(raw_body, "lxml").get_text(" ", strip=True).split()) if raw_body else ""
+
+        gpu = normalize_gpu(f"{title} {body_txt[:500]}")
+        if not gpu or gpu not in TARGET_GPUS:
+            continue
+
+        age_h = 1.0
+        posted_lbl = "recente"
+        pub_el = it.find("pubDate")
+        if pub_el:
+            try:
+                dt = parsedate_to_datetime(pub_el.get_text(strip=True))
+                age_h = max(0.05, (now_utc - dt.astimezone(timezone.utc)).total_seconds() / 3600.0)
+                posted_lbl = dt.astimezone().strftime("%d/%m %H:%M")
+            except Exception:
+                pass
+        if age_h > 96:
+            continue
+
+        m_st = re.match(r"^\s*\[([^\]]+)\]", title)
+        store = canonical_store(m_st.group(1)) if m_st else "Adrenaline"
+
+        prices_t = [parse_brl(x) for x in re.findall(r"R\$\s*[\d\.]+(?:,\d{2})?", title)]
+        prices_t = [x for x in prices_t if x is not None and x >= 3000]
+        if not prices_t:
+            m_num = re.search(r"-\s*R?\$?\s*(\d[\d\.,]{3,9})", title)
+            if m_num and parse_brl(m_num.group(1)):
+                prices_t = [parse_brl(m_num.group(1))]
+        if not prices_t and body_txt:
+            prices_b = [parse_brl(x) for x in re.findall(r"R\$\s*[\d\.]+(?:,\d{2})?", body_txt[:800])]
+            prices_t = [x for x in prices_b if x is not None and x >= 3000]
+        price = min(prices_t) if prices_t else None
+
+        comm_nums = [int(c.get_text(strip=True)) for c in it.find_all("comments") if c.get_text(strip=True).isdigit()]
+        n_rep = comm_nums[0] if comm_nums else 0
+        temp_str = f"FOR SALE! ({n_rep} resp.)" if n_rep > 0 else "FOR SALE!"
+        temp_num = 220 + min(n_rep * 15, 300)
+
+        m_cp = re.search(r"(?:cupom|código)[:\s]+([A-Z0-9_-]{4,20})", f"{title} {body_txt[:600]}", re.I)
+        cp_hint = f"Cupom: {m_cp.group(1)}" if m_cp else "Tópico FOR SALE! Adrenaline"
+
+        deals.append(
+            CommunityDeal(
+                uid=f"adr_{hashlib.md5(href.encode()).hexdigest()[:12]}",
+                source="Adrenaline FOR SALE",
+                title=title[:145],
+                gpu=gpu,
+                price=price,
+                store_name=store,
+                temperature=temp_str,
+                temp_num=temp_num,
+                posted_ago=posted_lbl,
+                age_hours=round(age_h, 2),
+                coupon_hint=cp_hint,
+                url=href,
+            )
+        )
+
+    log.info("Adrenaline FOR SALE!: %d topicos de notebooks 8 GB VRAM nos %d mais recentes.", len(deals), len(items))
+    return deals
+
+
+def merge_and_cache_community_deals(
+    live_comm: List[CommunityDeal], hist: Dict[str, Any], run_ts: str
+) -> List[CommunityDeal]:
+    """Mescla ofertas comunitarias ao vivo + sync do PC local + cache recente p/ GitHub Pages."""
+    injected: List[CommunityDeal] = []
+    remote_pelando_ok = False
+    b64_env = os.environ.get("LOCAL_COMMUNITY_B64", "").strip()
+    if b64_env:
+        try:
+            raw_bytes = zlib.decompress(base64.b64decode(b64_env))
+            payload = json.loads(raw_bytes.decode("utf-8"))
+            remote_pelando_ok = bool(payload.get("pelando_ok"))
+            for item in payload.get("deals", []):
+                if isinstance(item, dict) and item.get("url") and item.get("title"):
+                    injected.append(CommunityDeal(**item))
+            log.info(
+                "Sync local->Pages recebido: %d ofertas comunitarias (pelando_ok=%s).",
+                len(injected),
+                remote_pelando_ok,
+            )
+        except Exception as e:
+            log.warning("Falha ao decodificar LOCAL_COMMUNITY_B64: %s", e)
+
+    fresh_by_url: Dict[str, CommunityDeal] = {}
+    for d in injected + live_comm:
+        if d.url:
+            fresh_by_url[d.url] = d
+
+    pelando_authoritative = _RUNTIME_FLAGS.get("pelando_reachable", False) or remote_pelando_ok
+    fresh_pelando_urls = {d.url for d in fresh_by_url.values() if d.source == "Pelando"}
+
+    comm_cache: Dict[str, Dict[str, Any]] = hist.setdefault("community_recent", {})
+    for url, d in fresh_by_url.items():
+        comm_cache[url] = {"deal": asdict(d), "cached_at": run_ts}
+
+    now_dt = datetime.strptime(run_ts, "%Y-%m-%d %H:%M")
+    merged: List[CommunityDeal] = []
+    new_cache: Dict[str, Dict[str, Any]] = {}
+
+    for url, entry in comm_cache.items():
+        d_dict = entry.get("deal")
+        if not isinstance(d_dict, dict):
+            continue
+        src = str(d_dict.get("source") or "")
+        cached_at_str = str(entry.get("cached_at") or run_ts)
+        try:
+            cached_dt = datetime.strptime(cached_at_str, "%Y-%m-%d %H:%M")
+            since_h = max(0.0, (now_dt - cached_dt).total_seconds() / 3600.0)
+        except Exception:
+            since_h = 0.0
+
+        # Se Pelando foi lido por IP brasileiro nesta rodada, expira na hora o que saiu do ar
+        if src == "Pelando":
+            if pelando_authoritative and url not in fresh_pelando_urls:
+                continue
+            max_ttl_h = 12.0
+        elif src == "Adrenaline FOR SALE":
+            # Mantem por 36h para nao perder topicos postados na madrugada apos novos topicos no RSS
+            max_ttl_h = 36.0
+        else:
+            max_ttl_h = 3.0
+
+        base_age = float(d_dict.get("age_hours") or 1.0)
+        eff_age = round(base_age + since_h, 2)
+        if since_h > max_ttl_h or eff_age > 96.0:
+            continue
+
+        d_copy = dict(d_dict)
+        d_copy["age_hours"] = eff_age
+        try:
+            merged.append(CommunityDeal(**d_copy))
+            new_cache[url] = entry
+        except Exception:
+            continue
+
+    hist["community_recent"] = new_cache
+    return merged
 
 
 def fetch_boletando(cache: Dict[str, Any]) -> List[CommunityDeal]:
@@ -1521,14 +1704,24 @@ def score_and_enrich(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> 
 # =============================================================================
 # ALERTAS OPCIONAIS (TELEGRAM / DISCORD WEBHOOK)
 # =============================================================================
-def send_optional_alerts(offers: List[Offer], hist: Dict[str, Any], run_ts: str) -> None:
+def send_optional_alerts(
+    offers: List[Offer], comm_deals: List[CommunityDeal], hist: Dict[str, Any], run_ts: str
+) -> None:
     tg_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     tg_chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     discord_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    force_test = ("--test-telegram" in sys.argv) or (os.environ.get("TEST_TELEGRAM", "").strip().lower() == "true")
+
     if not ((tg_token and tg_chat) or discord_url):
+        if force_test:
+            log.warning(
+                "Teste solicitado, mas TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID (ou DISCORD_WEBHOOK_URL) nao estao definidos."
+            )
         return
 
     notified = hist.setdefault("notified", {})
+    notified_comm = hist.setdefault("notified_comm", {})
+
     alerts: List[Offer] = []
     for o in offers:
         if not o.in_stock or o.price_pix is None:
@@ -1539,26 +1732,53 @@ def send_optional_alerts(offers: List[Offer], hist: Dict[str, Any], run_ts: str)
                 alerts.append(o)
                 notified[o.uid] = o.price_pix
 
-    if not alerts:
+    comm_alerts: List[CommunityDeal] = []
+    for d in comm_deals:
+        if d.price is None or d.age_hours > 18.0:
+            continue
+        th = DEAL_THRESHOLDS.get(d.gpu)
+        limit_p = (th[0] + 200) if (th and d.source == "Adrenaline FOR SALE") else (th[2] if th else 7000)
+        if d.price <= limit_p:
+            prev_cp = notified_comm.get(d.url)
+            if prev_cp is None or d.price < prev_cp - 20:
+                comm_alerts.append(d)
+                notified_comm[d.url] = d.price
+
+    if not alerts and not comm_alerts and not force_test:
         return
 
-    alerts.sort(key=lambda x: (-x.score, x.effective_16gb or 999999))
-    lines = [f"🔥 Monitor Black Friday ({run_ts}) — {len(alerts)} destaque(s):"]
-    for o in alerts[:6]:
-        coup = f" | Cupom: {o.coupon_info}" if o.coupon_info else ""
-        lines.append(f"• [{o.gpu}] {o.title} — {fmt_brl(o.price_pix)} na {o.store_name}{coup}\n  {o.url}")
+    lines: List[str] = []
+    if force_test and not alerts and not comm_alerts:
+        in_stock = sorted([o for o in offers if o.in_stock and o.price_pix], key=lambda x: (-x.score, x.effective_16gb or 999999))
+        lines.append(f"✅ Teste Monitor Black Friday ({run_ts}) — Conexão ativa!")
+        lines.append(f"Catálogo em estoque: {len(in_stock)} | Radar Comunidade: {len(comm_deals)}")
+        for o in in_stock[:3]:
+            lines.append(f"• [Score {o.score} | {o.gpu}] {o.title} — {fmt_brl(o.price_pix)} ({o.store_name})")
+    else:
+        total_n = len(alerts) + len(comm_alerts)
+        lines.append(f"🔥 Monitor Black Friday ({run_ts}) — {total_n} destaque(s):")
+        alerts.sort(key=lambda x: (-x.score, x.effective_16gb or 999999))
+        for o in alerts[:5]:
+            coup = f" | Cupom: {o.coupon_info}" if o.coupon_info else ""
+            lines.append(f"• [{o.gpu}] {o.title} — {fmt_brl(o.price_pix)} na {o.store_name}{coup}")
+            lines.append(f"  {o.url}")
+        for d in comm_alerts[:4]:
+            lines.append(f"• [Comunidade {d.source} | {d.gpu}] {d.title} — {fmt_brl(d.price)} ({d.store_name})")
+            lines.append(f"  {d.url}")
+
     msg = "\n".join(lines)
 
     try:
         if tg_token and tg_chat:
-            requests.post(
+            resp = requests.post(
                 f"https://api.telegram.org/bot{tg_token}/sendMessage",
                 json={"chat_id": tg_chat, "text": msg, "disable_web_page_preview": True},
                 timeout=10,
             )
+            resp.raise_for_status()
         if discord_url:
             requests.post(discord_url, json={"content": msg[:1950]}, timeout=10)
-        log.info("Alerta enviado para %d oferta(s).", len(alerts))
+        log.info("Alerta enviado com sucesso (%d catalogo, %d comunidade, test=%s).", len(alerts), len(comm_alerts), force_test)
     except Exception as e:
         log.warning("Erro ao enviar alerta push: %s", e)
 
@@ -1630,7 +1850,7 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
 
     # --- MARKDOWN ---
     md: List[str] = [
-        "# Monitor Black Friday v2 — Notebooks 8 GB VRAM (8 Fontes)",
+        "# Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)",
         "",
         f"- **Última atualização:** `{run_ts}` | **Rodadas:** `{n_runs}` (desde `{first_run}`)",
         f"- **Catálogo em estoque:** `{len(in_stock)}` | **Imperdíveis:** `{len(imperdiveis)}` | **Boas promoções:** `{len(boas)}` | **≤ R$ 8.000:** `{len(abaixo_8k)}` | **16 GB + 1 slot livre:** `{len(ram16_free)}` | **Radar Comunidade:** `{len(comm_sorted)}`",
@@ -1661,7 +1881,7 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
     md.append("## 1. Destaques Imperdíveis & Boas Promoções")
     md.extend(md_table(imperdiveis + boas, limit=20))
 
-    md.append("## 2. Radar da Comunidade (Pelando & Boletando — Ofertas Relâmpago Recentes)")
+    md.append("## 2. Radar da Comunidade (Pelando, Adrenaline FOR SALE! & Boletando)")
     if comm_sorted:
         md.append("| Preço | Temp. | Postado | GPU | Oferta | Loja | Fonte |")
         md.append("|---:|---|---|---|---|---|---|")
@@ -1906,12 +2126,12 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
 </head>
 <body>
 <div class="wrap">
-  <h1>Monitor Black Friday v2 — Notebooks 8 GB VRAM (8 Fontes em Paralelo)</h1>
-  <div class="meta">Última atualização: <b>{run_ts}</b> • Rodadas: <b>{n_runs}</b> (desde {first_run}) • Fontes: QNC (Multi-lojas), Pelando, Boletando, BenchPromos, Acer Store, Loja ASUS, Avell e NAVE</div>
+  <h1>Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes em Paralelo)</h1>
+  <div class="meta">Última atualização: <b>{run_ts}</b> • Rodadas: <b>{n_runs}</b> (desde {first_run}) • Fontes: QNC (Multi-lojas), Pelando, Adrenaline FOR SALE!, Boletando, BenchPromos, Acer Store, Loja ASUS, Avell e NAVE</div>
 
   <div class="nav">
     <a href="#destaques">1. Destaques ({len(imperdiveis) + len(boas)})</a>
-    <a class="hot" href="#comunidade">🔥 2. Radar Pelando &amp; Boletando ({len(comm_sorted)})</a>
+    <a class="hot" href="#comunidade">🔥 2. Radar Pelando, Adrenaline &amp; Boletando ({len(comm_sorted)})</a>
     <a href="#ram16">3. 16 GB + 1 Slot Livre ({len(ram16_free)})</a>
     <a href="#madrugada">4. Menores da Madrugada</a>
     <a href="#catalogo">5. Catálogo Completo ({len(in_stock)})</a>
@@ -1922,7 +2142,7 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
   <div class="kpis">
     <div class="kpi"><div class="v">{len(imperdiveis)}</div><div class="l">IMPERDÍVEIS agora</div></div>
     <div class="kpi"><div class="v">{len(boas)}</div><div class="l">BOAS PROMOÇÕES agora</div></div>
-    <div class="kpi"><div class="v">{len(comm_sorted)}</div><div class="l">Ofertas Pelando/Boletando</div></div>
+    <div class="kpi"><div class="v">{len(comm_sorted)}</div><div class="l">Comunidade (Pelando/Adrena/Bol.)</div></div>
     <div class="kpi"><div class="v">{len(ram16_free)}</div><div class="l">16 GB RAM + 1 slot livre</div></div>
     <div class="kpi"><div class="v">{len(abaixo_8k)}</div><div class="l">Em estoque ≤ R$ 8.000</div></div>
     <div class="kpi"><div class="v">{len(in_stock)}</div><div class="l">Total único em estoque</div></div>
@@ -1934,7 +2154,7 @@ def generate_reports(offers: List[Offer], comm_deals: List[CommunityDeal], hist:
     <tbody>{top_rows_html or empty_top_html}</tbody>
   </table></div>
 
-  <h2 id="comunidade">🔥 2. Radar da Comunidade — Pelando &amp; Boletando (Ofertas Relâmpago &amp; Cupons) <span class="hint">Postagens ativas recentes — clique nas colunas para ordenar por Preço, Temperatura (°) ou Idade</span></h2>
+  <h2 id="comunidade">🔥 2. Radar da Comunidade — Pelando, Adrenaline (FOR SALE!) &amp; Boletando <span class="hint">Ofertas relâmpago, fórum e cupons — clique nas colunas para ordenar por Preço, Temperatura ou Idade</span></h2>
   <div class="tbl-wrap"><table class="sortable-table">
     <thead><tr>
       <th class="sortable" data-type="num">Preço</th>
@@ -2143,7 +2363,7 @@ def update_excel(offers: List[Offer], comm_deals: List[CommunityDeal], run_ts: s
     c1.alignment = Alignment(horizontal="left", vertical="center", indent=1)
     ws.row_dimensions[1].height = 28
 
-    c2 = ws.cell(2, 1, "8 fontes em paralelo: QueNotebookComprar (Multi-lojas + Cashback), Avell, BenchPromos, Acer Store, Loja ASUS, NAVE, Pelando e Boletando.")
+    c2 = ws.cell(2, 1, "9 fontes em paralelo: QueNotebookComprar (Multi-lojas + Cashback), Avell, BenchPromos, Acer Store, Loja ASUS, NAVE, Pelando, Adrenaline FOR SALE! e Boletando.")
     c2.font = Font(name="Calibri", size=10, italic=True, color="334155")
     c2.fill = slate_sub
     c2.alignment = Alignment(horizontal="left", vertical="center", indent=1)
@@ -2246,7 +2466,7 @@ def update_excel(offers: List[Offer], comm_deals: List[CommunityDeal], run_ts: s
     c_headers = ["Preço (R$)", "Temp. (°)", "Postado há", "GPU", "Título da Oferta", "Loja", "Fonte", "Instrução / Cupom", "Link"]
     c_widths = [15, 12, 16, 12, 52, 16, 14, 28, 44]
     wsc.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(c_headers))
-    cc1 = wsc.cell(1, 1, f"Radar da Comunidade (Pelando & Boletando) — {run_ts} ({len(comm_deals)} ofertas ativas recentes)")
+    cc1 = wsc.cell(1, 1, f"Radar da Comunidade (Pelando, Adrenaline FOR SALE! & Boletando) — {run_ts} ({len(comm_deals)} ofertas ativas recentes)")
     cc1.font = Font(name="Calibri", size=13, bold=True, color="FFFFFF")
     cc1.fill = navy_dark
     cc1.alignment = Alignment(horizontal="left", vertical="center", indent=1)
@@ -2338,7 +2558,23 @@ def update_excel(offers: List[Offer], comm_deals: List[CommunityDeal], run_ts: s
         log.warning("Planilha principal aberta no Excel! Salvo em fallback: %s", XLSX_FALLBACK.name)
 
 
-def trigger_github_pages_deploy() -> None:
+def _encode_community_payload(comm_deals: List[CommunityDeal], run_ts: str) -> str:
+    compact = []
+    for d in comm_deals[:25]:
+        item = asdict(d)
+        item["title"] = str(item.get("title") or "")[:130]
+        item["coupon_hint"] = str(item.get("coupon_hint") or "")[:60]
+        compact.append(item)
+    payload = {
+        "pelando_ok": bool(_RUNTIME_FLAGS.get("pelando_reachable")),
+        "ts": run_ts,
+        "deals": compact,
+    }
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return base64.b64encode(zlib.compress(raw, level=9)).decode("ascii")
+
+
+def trigger_github_pages_deploy(comm_deals: List[CommunityDeal], run_ts: str) -> None:
     if os.environ.get("GITHUB_ACTIONS", "").lower() == "true":
         return
     if "--no-remote" in sys.argv:
@@ -2352,12 +2588,22 @@ def trigger_github_pages_deploy() -> None:
         kwargs: Dict[str, Any] = {"cwd": str(BASE_DIR), "capture_output": True, "text": True, "timeout": 25}
         if os.name == "nt" and hasattr(subprocess, "CREATE_NO_WINDOW"):
             kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
-        res = subprocess.run(
-            [gh_exe, "workflow", "run", "update-and-deploy.yml", "--repo", "hcondotta/monitor-notebooks-black-friday"],
-            **kwargs,
-        )
+        b64_payload = _encode_community_payload(comm_deals, run_ts)
+        cmd = [
+            gh_exe, "workflow", "run", "update-and-deploy.yml",
+            "--repo", "hcondotta/monitor-notebooks-black-friday",
+            "-f", f"local_community_b64={b64_payload}",
+        ]
+        res = subprocess.run(cmd, **kwargs)
+        if res.returncode != 0:
+            # Fallback sem input caso o workflow remoto ainda nao tenha o campo
+            res = subprocess.run(cmd[:-2], **kwargs)
         if res.returncode == 0:
-            log.info("GitHub Actions disparado com sucesso (Pages sera atualizado em ~1 min).")
+            log.info(
+                "GitHub Actions disparado com sync de %d ofertas comunitarias (%d bytes b64).",
+                len(comm_deals[:25]),
+                len(b64_payload),
+            )
         else:
             log.warning("Falha ao disparar GitHub Actions (code %d): %s", res.returncode, (res.stderr or res.stdout).strip())
     except Exception as e:
@@ -2365,7 +2611,7 @@ def trigger_github_pages_deploy() -> None:
 
 
 # =============================================================================
-# MAIN (EXECUCAO PARALELA DAS 8 FONTES)
+# MAIN (EXECUCAO PARALELA DAS 9 FONTES)
 # =============================================================================
 def main() -> int:
     t0 = time.time()
@@ -2385,13 +2631,14 @@ def main() -> int:
     }
     comm_tasks = {
         "Pelando": fetch_pelando,
+        "AdrenalineForSale": fetch_adrenaline_forsale,
         "Boletando": lambda: fetch_boletando(bol_cache),
     }
 
     all_offers: List[Offer] = []
     comm_deals: List[CommunityDeal] = []
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=7) as pool:
         fut_map = {}
         for name, fn in catalog_tasks.items():
             fut_map[pool.submit(fn)] = ("cat", name)
@@ -2409,17 +2656,11 @@ def main() -> int:
             except Exception as e:
                 log.warning("Coletor %s falhou isoladamente: %s", name, e)
 
-    # Deduplica ofertas da comunidade por URL
-    seen_comm = set()
-    unique_comm: List[CommunityDeal] = []
-    for d in comm_deals:
-        if d.url not in seen_comm:
-            seen_comm.add(d.url)
-            unique_comm.append(d)
+    unique_comm = merge_and_cache_community_deals(comm_deals, hist, run_ts)
 
     deduped = deduplicate_offers(all_offers)
     enriched = score_and_enrich(deduped, hist, run_ts)
-    send_optional_alerts(enriched, hist, run_ts)
+    send_optional_alerts(enriched, unique_comm, hist, run_ts)
 
     dur = time.time() - t0
     save_history(hist, enriched, unique_comm, run_ts, dur)
@@ -2440,7 +2681,7 @@ def main() -> int:
             o.store_name, o.coupon_info
         )
 
-    trigger_github_pages_deploy()
+    trigger_github_pages_deploy(unique_comm, run_ts)
     return 0
 
 

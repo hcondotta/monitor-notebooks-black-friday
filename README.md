@@ -7,15 +7,16 @@ Monitor automatizado em Python + planilhas comparativas de notebooks com **8 GB 
 
 ## O que o projeto faz
 
-- **Coleta periódica em paralelo (a cada 30 min)** em **8 fontes públicas**:
+- **Coleta periódica em paralelo (a cada 30 min)** em **9 fontes públicas**:
   1. **Que Notebook Comprar** (API REST `/wp-json/wp/v2/notebooks` — multi-lojas com links secundários, cupons, cashback, parcelamento, histórico de 120 dias e layout de slots de RAM)
-  2. **Pelando** (Radar da Comunidade — ofertas relâmpago recentes, temperatura `°` e cupons)
-  3. **Boletando** (API REST — curadoria de ofertas ativas e cupons)
-  4. **BenchPromos** (`/notebooks` páginas 1..8)
-  5. **Acer Store Oficial** (API pública VTEX Catalog)
-  6. **Loja Oficial ASUS Brasil** (busca SSR da vitrine oficial)
-  7. **Avell Oficial** (`/notebooks/gamer` e `/notebooks/ion`)
-  8. **NAVE Oficial** (`products.json`)
+  2. **Pelando** (Radar da Comunidade — ofertas relâmpago recentes, temperatura `°` e sincronização automática do PC local para o GitHub Pages)
+  3. **Fórum Adrenaline — `FOR SALE!`** (Feed RSS 2.0 oficial `for-sale.221/index.rss`, com retenção de 36h para ofertas da madrugada)
+  4. **Boletando** (API REST — curadoria de ofertas ativas e cupons)
+  5. **BenchPromos** (`/notebooks` páginas 1..8)
+  6. **Acer Store Oficial** (API pública VTEX Catalog)
+  7. **Loja Oficial ASUS Brasil** (busca SSR da vitrine oficial)
+  8. **Avell Oficial** (`/notebooks/gamer` e `/notebooks/ion`)
+  9. **NAVE Oficial** (`products.json`)
 - **Classificação inteligente de ofertas (Score 0–100):**
   - Estima **TGP real da GPU (W)** para separar modelos Full Power (100–115 W+) de modelos capados (55–75 W)
   - Calcula **Preço Efetivo 16 GB+** (considerando líquido com cashback quando disponível + custo estimado de upgrade de DDR5 em modelos de 8 GB)
