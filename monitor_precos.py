@@ -26,6 +26,8 @@ import logging
 import math
 import os
 import re
+import shutil
+import subprocess
 import sys
 import time
 from dataclasses import dataclass, asdict, field
@@ -1572,6 +1574,34 @@ def update_excel(offers: List[Offer], run_ts: str) -> None:
         log.warning("Planilha principal estava aberta no Excel! Salvo em fallback: %s", XLSX_FALLBACK.name)
 
 
+def trigger_github_pages_deploy() -> None:
+    """Quando rodando localmente no Windows, dispara o GitHub Actions para atualizar o Pages sem conflito de git."""
+    if os.environ.get("GITHUB_ACTIONS", "").lower() == "true":
+        return
+    if "--no-remote" in sys.argv:
+        return
+    gh_exe = shutil.which("gh") or (
+        r"C:\Program Files\GitHub CLI\gh.exe" if Path(r"C:\Program Files\GitHub CLI\gh.exe").exists() else None
+    )
+    if not gh_exe:
+        log.info("GitHub CLI (gh) nao encontrado — pulando disparo remoto do GitHub Pages.")
+        return
+    try:
+        kwargs: Dict[str, Any] = {"cwd": str(BASE_DIR), "capture_output": True, "text": True, "timeout": 25}
+        if os.name == "nt" and hasattr(subprocess, "CREATE_NO_WINDOW"):
+            kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+        res = subprocess.run(
+            [gh_exe, "workflow", "run", "update-and-deploy.yml", "--repo", "hcondotta/monitor-notebooks-black-friday"],
+            **kwargs,
+        )
+        if res.returncode == 0:
+            log.info("GitHub Actions disparado com sucesso (Pages sera atualizado em ~1 min).")
+        else:
+            log.warning("Falha ao disparar GitHub Actions (code %d): %s", res.returncode, (res.stderr or res.stdout).strip())
+    except Exception as e:
+        log.warning("Nao foi possivel disparar GitHub Actions (offline?): %s", e)
+
+
 # =============================================================================
 # MAIN
 # =============================================================================
@@ -1607,6 +1637,8 @@ def main() -> int:
             fmt_brl(o.price_pix), fmt_brl(o.effective_16gb),
             o.store_name, o.coupon_info
         )
+
+    trigger_github_pages_deploy()
     return 0
 
 
