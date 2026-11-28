@@ -1,6 +1,6 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-11-28 05:00` | **Rodadas:** `69` (desde `2026-11-27 00:36`)
+- **Última atualização:** `2026-11-28 05:30` | **Rodadas:** `70` (desde `2026-11-27 00:36`)
 - **Catálogo em estoque:** `84` | **Imperdíveis:** `7` | **Boas promoções:** `10` | **16 GB + 1 slot livre:** `9` | **Radar Comunidade:** `11`
 - **Por faixa Pix:** **Ofertas -6000:** `2` | **Ofertas -7000:** `11` | **Ofertas -8000:** `9` | **Ofertas -9000:** `13` | **Ofertas -10000:** `13` | **Ofertas -11000:** `6` | **Ofertas -12000:** `10` | **Ofertas -13000:** `6` | **Ofertas -14000:** `5` | **Ofertas -16000:** `2` | **Ofertas -17000:** `3` | **Ofertas -18000:** `1` | **Ofertas -21000:** `1` | **Ofertas -23000:** `1` | **Ofertas -54000:** `1`
 
