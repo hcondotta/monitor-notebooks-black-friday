@@ -1,8 +1,8 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-11-28 06:00` | **Rodadas:** `71` (desde `2026-11-27 00:36`)
-- **Catálogo em estoque:** `84` | **Imperdíveis:** `7` | **Boas promoções:** `10` | **16 GB + 1 slot livre:** `9` | **Radar Comunidade:** `11`
-- **Por faixa Pix:** **Ofertas -6000:** `2` | **Ofertas -7000:** `11` | **Ofertas -8000:** `9` | **Ofertas -9000:** `13` | **Ofertas -10000:** `13` | **Ofertas -11000:** `6` | **Ofertas -12000:** `10` | **Ofertas -13000:** `6` | **Ofertas -14000:** `5` | **Ofertas -16000:** `2` | **Ofertas -17000:** `3` | **Ofertas -18000:** `1` | **Ofertas -21000:** `1` | **Ofertas -23000:** `1` | **Ofertas -54000:** `1`
+- **Última atualização:** `2026-11-28 06:30` | **Rodadas:** `72` (desde `2026-11-27 00:36`)
+- **Catálogo em estoque:** `83` | **Imperdíveis:** `7` | **Boas promoções:** `9` | **16 GB + 1 slot livre:** `9` | **Radar Comunidade:** `11`
+- **Por faixa Pix:** **Ofertas -6000:** `2` | **Ofertas -7000:** `11` | **Ofertas -8000:** `9` | **Ofertas -9000:** `13` | **Ofertas -10000:** `12` | **Ofertas -11000:** `6` | **Ofertas -12000:** `10` | **Ofertas -13000:** `6` | **Ofertas -14000:** `5` | **Ofertas -16000:** `2` | **Ofertas -17000:** `3` | **Ofertas -18000:** `1` | **Ofertas -21000:** `1` | **Ofertas -23000:** `1` | **Ofertas -54000:** `1`
 
 ## 1. Ofertas por Faixa de Preço (-6000, -7000, -8000, -9000...)
 ### 🏷️ Ofertas -6000 (até R$ 6.000) — 2 notebook(s)
@@ -52,11 +52,11 @@
 | **40** | Preço Normal / Caro | **RTX 4060** | Notebook Lenovo LOQ 15IRX9 I7-14700HX RTX 4060 8GB 16GB RAM 512GB SSD Win11 | 16 GB | 115 W | **R$ 8.568** | R$ 8.568 | QNC: — / Noite: R$ 8.568 | [Lenovo](https://benchpromos.com.br/notebooks/notebook-lenovo-loq-15irx9-i714700hx-rtx-4060-8gb-16gb-ram-512gb-ssd-win11) |
 | **38** | Preço Normal / Caro | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-50ZU | 2x 8 GB + 0 livres | 75 W | **R$ 8.099** | R$ 8.099 | QNC: R$ 7.304 / Noite: R$ 7.599 | [Acer](https://br-store.acer.com/notebook-acer-anv16-i31-50zu--c5210h--16gb--512gb-ssd--rtx-5050--wnhpsl64bvca--black--lcd-16-nh-u7jal-003/p) (`BLACKMARI (-10%)`) |
 | **38** | Preço Normal / Caro | **RTX 5060** | Acer Aspire Nitro V16 ANV16-I31-70Z0 | 2x 8 GB + 0 livres | 75 W | **R$ 8.499** | R$ 8.499 | QNC: R$ 7.769 / Noite: R$ 7.919 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-gamer-acer-nitro-v16-anv16-i31-70z0-intel-core-7-240h-16gb-ram-512gb-ssd-rtx5060-windows-11-home-16/p/MLB78805126) (`400 OFF (-R$ 400)`) |
-| **38** | Preço Normal / Caro | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-59MF | 1x 8 GB + 1 slot livre | 75 W | **R$ 8.599** | R$ 8.949 | QNC: R$ 7.379 / Noite: R$ 7.999 | [Acer](https://br-store.acer.com/notebook-acer-anv16-i31-59mf--c5210h--8gb--512gb-ssd--rtx-5050--wnhcsl64--black--lcd-16-nh-u7jal-005/p) (`ACERBF`) |
+| **38** | Preço Normal / Caro | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-59MF | 1x 8 GB + 1 slot livre | 75 W | **R$ 8.598** | R$ 8.948 | QNC: R$ 7.379 / Noite: R$ 7.999 | [Acer](https://br-store.acer.com/notebook-acer-anv16-i31-59mf--c5210h--8gb--512gb-ssd--rtx-5050--wnhcsl64--black--lcd-16-nh-u7jal-005/p) (`ACERBF`) |
 | **28** | Preço Normal / Caro | **RTX 4060** | Gigabyte G5 KF-E3BR313SH | 2x 8 GB + 0 livres | 80 W | **R$ 8.820** | R$ 8.820 | QNC: R$ 7.775 / Noite: R$ 8.820 | [Amazon](https://www.amazon.com.br/Notebook-Gamer-Gigabyte-12500H-512GB/dp/B0CWPPFWKP) |
 | **16** | Preço Normal / Caro | **RTX 5060** | Notebook Lenovo LOQ-e 15IRX11 Intel Core i5-13450HX RTX 5060 16GB RAM 512GB SSD Windows 11 | 16 GB | 65 W | **R$ 8.422** | R$ 8.422 | QNC: — / Noite: R$ 8.422 | [KaBuM!](https://benchpromos.com.br/notebooks/notebook-lenovo-loqe-15irx11-intel-core-i513450hx-rtx-5060-16gb-ram-512gb-ssd-windows-11) |
 
-### 🏷️ Ofertas -10000 (R$ 9.001 a R$ 10.000) — 13 notebook(s)
+### 🏷️ Ofertas -10000 (R$ 9.001 a R$ 10.000) — 12 notebook(s)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
 |---:|---|---|---|---|---:|---:|---:|---|---|
 | **100** | IMPERDÍVEL | **RTX 5070** | Acer Predator Helios Neo 16 AI PHN16-73-76TF | 2x 8 GB + 0 livres | 115 W | **R$ 9.151** | R$ 9.151 | QNC: R$ 9.151 / Noite: R$ 9.151 | [Acer](https://benchpromos.com.br/notebooks/notebook-predator-helios-neo-16-ai-phn167376tf-intel-core-ultra-7-255hx-rtx-5070-16gb-ram-512gb-ssd-windows-11) (`BLACKMARI (-10%)`) |
@@ -64,7 +64,6 @@
 | **65** | BOA PROMOÇÃO | **RTX 5060** | ASUS TUF Gaming F16 FX608JMR-RV261 | 1x 8 GB + 1 slot livre | 115 W | **R$ 9.999** | R$ 10.349 | QNC: R$ 7.649 / Noite: R$ 9.999 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-asus-tuf-gaming-f16-rtx5060-i5-8gb-ram-512gb-ssd/up/MLBU4330310049) |
 | **64** | BOA PROMOÇÃO | **RTX 5060** | Avell Storm 560 MN000125 | 1x 8 GB + 1 slot livre | 115 W | **R$ 9.364** | R$ 9.714 | QNC: R$ 9.364 / Noite: R$ 9.364 | [Avell](https://avell.com.br/storm-560-intel-core-i9-14900hx-rtx5060) (`avell_QNC`) |
 | **64** | BOA PROMOÇÃO | **RTX 5060** | Avell Ion A65 MN000134 | 1x 8 GB + 1 slot livre | 115 W | **R$ 9.364** | R$ 9.714 | QNC: R$ 9.364 / Noite: R$ 9.364 | [Avell](https://avell.com.br/ion-a65-intel-core-i9-14900hx-rtx5060) (`avell_QNC`) |
-| **62** | BOA PROMOÇÃO | **RTX 5050** | ASUS TUF Gaming F16 FX608JHR-RV016W | 2x 8 GB + 0 livres | 115 W | **R$ 9.299** | R$ 9.299 | QNC: R$ 7.699 / Noite: R$ 9.299 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-asus-tuf-gaming-f16-fx608jhr-nvidia-rtx-5050-intel-core-i7-14650hx-16gb-ram-512gb-ssd-windows-11-home-tela-16-165hz-nivel-ips-cinza-rv016w/p/MLB52200046) |
 | **55** | ACOMPANHAR | **RTX 5060** | Gigabyte AERO X16 1VH93USC94AH | 2x 8 GB + 0 livres | 85 W | **R$ 9.481** | R$ 9.481 | QNC: R$ 9.181 / Noite: R$ 9.481 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-gigabyte-aero-x16-1vh-cinza-amd-ryzen-al-7-350-rtx-5060-16gb-cinza/p/MLB66987617) |
 | **53** | ACOMPANHAR | **RTX 5050** | ASUS TUF Gaming F16 FX608JHI-TU294 | 2x 8 GB + 0 livres | 115 W | **R$ 9.774** | R$ 9.774 | QNC: R$ 8.976 / Noite: R$ 9.774 | [KaBuM!](https://www.kabum.com.br/produto/1081899/notebook-asus-tuf-gaming-f16-intel-core-i7-nvidia-geforce-rtx-5050-16gb-512gb-keepos-16-lcd-led-fhd-jaeger-gray) |
 | **50** | ACOMPANHAR | **RTX 5060** | Notebook ASUS TUF Gaming F16 FX608JMI-TU321W Intel Core i5 14450HX RTX 5060 16GB RAM 512GB SSD Windows 11 Home | 16 GB | 115 W | **R$ 9.349** | R$ 9.349 | QNC: — / Noite: R$ 9.349 | [KaBuM!](https://benchpromos.com.br/notebooks/notebook-asus-tuf-gaming-f16-fx608jmitu321w-intel-core-i5-14450hx-rtx-5060-16gb-ram-512gb-ssd-windows-11-home) |
@@ -152,7 +151,7 @@
 ## 2. Radar da Comunidade (Pelando, Adrenaline FOR SALE! & Boletando)
 | Preço | Temp. | Postado | GPU | Oferta | Loja | Fonte |
 |---:|---|---|---|---|---|---|
-| **R$ 6.756** | 676° | 16 h | **RTX 5060** | Notebook Gamer Acer Nitro V16 Core 7 RTX 5060 16GB | Amazon | [Pelando](https://www.pelando.com.br/d/notebook-gamer-acer-nitro-v16-core-7-rtx-5060-16gb-655f) |
+| **R$ 6.756** | 716° | 16 h | **RTX 5060** | Notebook Gamer Acer Nitro V16 Core 7 RTX 5060 16GB | Amazon | [Pelando](https://www.pelando.com.br/d/notebook-gamer-acer-nitro-v16-core-7-rtx-5060-16gb-655f) |
 | **R$ 9.186** | Curadoria | 25/11 12:06 | **RTX 5070** | Notebook Gigabyte Gaming A16 GA6H – Intel i7-13620H, RTX 5070 8GB, 16GB 1TB SSD 16” FHD IPS 165 Hz W11 Preto – 9RGA6I77WHFHJK5US0X1 | Boletando | [Boletando](https://boletando.com/notebook-gigabyte-gaming-a16-ga6h-intel-i7-13620h-rtx-5070-8gb-16gb-1tb-ssd-16-fhd-ips-165-hz-w11-preto-9rga6i77whfhjk5us0x1/) |
 | **R$ 9.186** | 54° | 3 dias | **RTX 5070** | Notebook Gigabyte Gaming A16 I7 16gb 1tb SSD 16'' W11 RTX 5070 | Mercado Livre | [Pelando](https://www.pelando.com.br/d/notebook-gigabyte-i7-16gb-1tb-ssd-16-w11-rtx-5070-eb65) |
 | **R$ 9.209** | Curadoria | 25/11 12:38 | **RTX 5060** | Notebook Gamer Gigabyte A16 Intel Core i7-13620H, 32GB RAM, DDR5, RTX 5060, SSD 1TB Gen4, 16″ WUXGA, 165Hz, W11 Home – 9RGA6I76VHFHJH4US0X1 | Boletando | [Boletando](https://boletando.com/notebook-gamer-gigabyte-a16-intel-core-i7-13620h-32gb-ram-ddr5-rtx-5060-ssd-1tb-gen4-16-wuxga-165hz-w11-home-9rga6i76vhfhjh4us0x1/) |
