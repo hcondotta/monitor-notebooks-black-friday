@@ -1,7 +1,7 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-11-29 20:30` | **Rodadas:** `110` (desde `2026-11-27 00:36`)
-- **Catálogo em estoque:** `81` | **Imperdíveis:** `7` | **Boas promoções:** `9` | **16 GB + 1 slot livre:** `9` | **Radar Comunidade:** `4`
+- **Última atualização:** `2026-11-29 21:00` | **Rodadas:** `111` (desde `2026-11-27 00:36`)
+- **Catálogo em estoque:** `81` | **Imperdíveis:** `7` | **Boas promoções:** `9` | **16 GB + 1 slot livre:** `9` | **Radar Comunidade:** `2`
 - **Por faixa Pix:** **Ofertas -6000:** `2` | **Ofertas -7000:** `11` | **Ofertas -8000:** `9` | **Ofertas -9000:** `13` | **Ofertas -10000:** `11` | **Ofertas -11000:** `5` | **Ofertas -12000:** `9` | **Ofertas -13000:** `4` | **Ofertas -14000:** `7` | **Ofertas -16000:** `4` | **Ofertas -17000:** `1` | **Ofertas -18000:** `1` | **Ofertas -19000:** `1` | **Ofertas -21000:** `1` | **Ofertas -23000:** `1` | **Ofertas -54000:** `1`
 
 ## 1. Ofertas por Faixa de Preço (-6000, -7000, -8000, -9000...)
@@ -154,8 +154,6 @@
 | Preço | Temp. | Postado | GPU | Oferta | Loja | Fonte |
 |---:|---|---|---|---|---|---|
 | **R$ 6.699** | Curadoria | 29/11 08:11 | **RTX 4060** | [RECERTIFICADO]Notebook Gamer Acer Nitro V15, i7-13620H, RTX 4060, 32GB RAM, 512GB SSD, 15,6″ FHD IPS 165Hz 300 nits, W11 – ANV15-52-76NP | Boletando | [Boletando](https://boletando.com/recertificadonotebook-gamer-acer-nitro-v15-i7-13620h-rtx-4060-32gb-ram-512gb-ssd-156-fhd-ips-165hz-300-nits-w11-anv15-52-76np/) |
-| **R$ 9.186** | 48° | 4 dias | **RTX 5070** | Notebook Gigabyte Gaming A16 I7 16gb 1tb SSD 16'' W11 RTX 5070 | Mercado Livre | [Pelando](https://www.pelando.com.br/d/notebook-gigabyte-i7-16gb-1tb-ssd-16-w11-rtx-5070-eb65) |
-| **R$ 11.035** | 42° | 4 dias | **RTX 5070** | Notebook Gigabyte Aero X16 Ryzen AI RTX 5070 32GB RAM | Mercado Livre | [Pelando](https://www.pelando.com.br/d/notebook-gigabyte-aero-x16-ryzen-ai-rtx-5070-32gb-ram-f349) |
 | **R$ 12.240** | Curadoria | 26/11 17:44 | **RTX 5070** | Notebook Gamer Gigabyte AERO X16 2WH, AMD Ryzen 9 AI HX 370, 32GB RAM, 1TB SSD, NVIDIA RTX 5070 8GB, 16″ QHD+ 165Hz IPS 100% sRGB, W11 – 9REG6AC7 | Boletando | [Boletando](https://boletando.com/notebook-gamer-gigabyte-aero-x16-2wh-amd-ryzen-ai-9-hx-370-32gb-ram-1tb-ssd-nvidia-rtx-5070-8gb-16-qhd-165hz-ips-100-srgb-w11-9reg6ac7wh5djheus0x2/) |
 
 ## 3. Notebooks com 16 GB de RAM e 1 Slot Livre
