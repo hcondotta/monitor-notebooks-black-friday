@@ -1,6 +1,6 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-11-30 00:30` | **Rodadas:** `119` (desde `2026-11-27 00:36`)
+- **Última atualização:** `2026-11-30 01:00` | **Rodadas:** `120` (desde `2026-11-27 00:36`)
 - **Catálogo em estoque:** `81` | **Imperdíveis:** `7` | **Boas promoções:** `9` | **16 GB + 1 slot livre:** `9` | **Radar Comunidade:** `2`
 - **Por faixa Pix:** **Ofertas -6000:** `2` | **Ofertas -7000:** `11` | **Ofertas -8000:** `9` | **Ofertas -9000:** `13` | **Ofertas -10000:** `11` | **Ofertas -11000:** `5` | **Ofertas -12000:** `9` | **Ofertas -13000:** `5` | **Ofertas -14000:** `6` | **Ofertas -16000:** `4` | **Ofertas -17000:** `1` | **Ofertas -18000:** `1` | **Ofertas -19000:** `1` | **Ofertas -21000:** `1` | **Ofertas -23000:** `1` | **Ofertas -54000:** `1`
 
@@ -105,7 +105,7 @@
 ### 🏷️ Ofertas -14000 (R$ 13.001 a R$ 14.000) — 6 notebook(s)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
 |---:|---|---|---|---|---:|---:|---:|---|---|
-| **50** | ACOMPANHAR | **RTX 5050** | Dell Alienware 16 Aurora AC16-C7240H-M90 | 2x 16 GB + 0 livres | 80 W | **R$ 13.039** | R$ 13.039 | QNC: R$ 11.339 / Noite: R$ 13.039 | [Dell](https://www.dell.com/pt-br/shop/notebooks-gamer/spd/alienware16auroraac16250/ac16250_ltd_42) (`AFFCJCUPOMGM (-4.99%)`) |
+| **50** | ACOMPANHAR | **RTX 5050** | Dell Alienware 16 Aurora AC16-C7240H-M90 | 2x 16 GB + 0 livres | 80 W | **R$ 13.039** | R$ 13.039 | QNC: R$ 12.239 / Noite: R$ 13.039 | [Dell](https://www.dell.com/pt-br/shop/notebooks-gamer/spd/alienware16auroraac16250/ac16250_ltd_42) (`AFFCJCUPOMGM (-4.99%)`) |
 | **50** | ACOMPANHAR | **RTX 5060** | ASUS ROG Strix G16 G615JMR-S5001W | 2x 8 GB + 0 livres | 115 W | **R$ 13.493** | R$ 13.493 | QNC: R$ 9.597 / Noite: R$ 11.709 | [Amazon](https://www.amazon.com.br/Notebook-ASUS-Strix-Intel-Eclipse/dp/B0FHL237QV?smid=A1JBHVYLGUF917) |
 | **50** | ACOMPANHAR | **RTX 5060** | Notebook Gamer ASUS ROG Strix G16 G615 I9 14900HX RTX 5060 | ? | 115 W | **R$ 13.493** | R$ 13.493 | QNC: — / Noite: R$ 11.500 | [Amazon](https://benchpromos.com.br/notebooks/notebook-gamer-asus-rog-strix-g16-g615-i9-14900hx-rtx-5060) |
 | **41** | Preço Normal / Caro | **RTX 5050** | Dell Alienware 16 Aurora AC16-C7240H-U50 | 2x 8 GB + 0 livres | 80 W | **R$ 13.992** | R$ 13.992 | QNC: R$ 9.270 / Noite: R$ 13.992 | [Magalu](https://www.magazinevoce.com.br/magazinequalnotebook/notebook-gamer-dell-alienware-16-aurora-ac16250-ac16-c7240h-u50-16-wqxga-intel-core7-16gb-1tbssd-nvidia-rtx5050-linux/p/aafd235b2e/in/nodl/?seller_id=dell) |
