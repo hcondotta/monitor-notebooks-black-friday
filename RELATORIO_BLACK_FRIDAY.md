@@ -1,7 +1,7 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-12-02 15:17` | **Rodadas:** `140` (desde `2026-11-27 00:36`)
-- **Catálogo em estoque:** `79` | **Imperdíveis:** `3` | **Boas promoções:** `8` | **16 GB + 1 slot livre:** `5` | **Radar Comunidade:** `1`
+- **Última atualização:** `2026-12-02 15:19` | **Rodadas:** `141` (desde `2026-11-27 00:36`)
+- **Catálogo em estoque:** `79` | **Imperdíveis:** `3` | **Boas promoções:** `6` | **16 GB + 1 slot livre:** `5` | **Radar Comunidade:** `1`
 - **Por faixa Pix:** **Ofertas -6000:** `2` | **Ofertas -7000:** `2` | **Ofertas -8000:** `7` | **Ofertas -9000:** `13` | **Ofertas -10000:** `15` | **Ofertas -11000:** `8` | **Ofertas -12000:** `8` | **Ofertas -13000:** `7` | **Ofertas -14000:** `3` | **Ofertas -15000:** `2` | **Ofertas -16000:** `3` | **Ofertas -17000:** `3` | **Ofertas -18000:** `1` | **Ofertas -19000:** `1` | **Ofertas -20000:** `1` | **Ofertas -21000:** `1` | **Ofertas -26000:** `1` | **Ofertas -54000:** `1`
 
 ## 1. Ofertas por Faixa de Preço (-6000, -7000, -8000, -9000...)
@@ -9,7 +9,7 @@
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
 |---:|---|---|---|---|---:|---:|---:|---|---|
 | **78** | IMPERDÍVEL | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-56YV | 2x 8 GB + 0 livres | 75 W | **R$ 5.999** | R$ 5.999 | QNC: R$ 5.799 / Noite: R$ 5.856 | [Acer](https://benchpromos.com.br/notebooks/notebook-acer-nitro-v16-anv16i3156yv-intel-core-5-210h-rtx-5050-16gb-ram-512gb-ssd-linux) (`Testar BLACKACER12 / ACERBF`) |
-| **73** | BOA PROMOÇÃO | **RTX 5050** | ASUS Gaming V16 V3607VH-RP213 | 1x 8 GB + 1 slot livre | 75 W | **R$ 5.699** | R$ 6.049 | QNC: R$ 5.273 / Noite: R$ 5.488 | [Amazon](https://www.amazon.com.br/Notebook-Gamer-Rp213-512gb-Linux/dp/B0H7SWMJV2) |
+| **61** | ACOMPANHAR | **RTX 5050** | ASUS Gaming V16 V3607VH-RP213 | 1x 8 GB + 1 slot livre | 75 W | **R$ 5.699** | R$ 6.049 | QNC: R$ 5.273 / Noite: R$ 5.488 | [Amazon](https://www.amazon.com.br/Notebook-Gamer-Rp213-512gb-Linux/dp/B0H7SWMJV2) |
 
 ### 🏷️ Ofertas -7000 (R$ 6.001 a R$ 7.000) — 2 notebook(s)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
@@ -33,16 +33,16 @@
 |---:|---|---|---|---|---:|---:|---:|---|---|
 | **53** | ACOMPANHAR | **RTX 5050** | ASUS TUF Gaming F16 FX608JHI-TU292 | 2x 8 GB + 0 livres | 115 W | **R$ 8.121** | R$ 8.121 | QNC: R$ 7.523 / Noite: R$ 7.649 | [ASUS](https://br.store.asus.com/notebook-asus-tuf-gaming-f16-fx608jhi-tu292-jaeger-gray.html) (`A5US (-5%)`) |
 | **53** | ACOMPANHAR | **RTX 5060** | ASUS TUF Gaming F16 FX608JMI-TU325 | 2x 8 GB + 0 livres | 115 W | **R$ 8.976** | R$ 8.976 | QNC: R$ 8.229 / Noite: R$ 8.229 | [ASUS](https://br.store.asus.com/notebook-asus-tuf-gaming-f16-fx608jmi-tu325-jaeger-gray.html) (`A5US (-5%)`) |
-| **52** | ACOMPANHAR | **RTX 4060** | Notebook Lenovo LOQ 15IRX9 I7-14700HX RTX 4060 8GB 16GB RAM 512GB SSD Win11 | 16 GB | 115 W | **R$ 8.568** | R$ 8.568 | QNC: — / Noite: R$ 8.568 | [Lenovo](https://benchpromos.com.br/notebooks/notebook-lenovo-loq-15irx9-i714700hx-rtx-4060-8gb-16gb-ram-512gb-ssd-win11) |
-| **52** | ACOMPANHAR | **RTX 4060** | Lenovo LOQ 83KH0002BR | 2x 8 GB + 0 livres | 100 W | **R$ 8.976** | R$ 8.976 | QNC: R$ 8.620 / Noite: R$ 8.976 | [Amazon](https://www.amazon.com.br/Notebook-Lenovo-15IRX9-i7-14700HX-Windows/dp/B0DSXLZVX9?smid=A1AW10I9BFRUK8) |
 | **50** | ACOMPANHAR | **RTX 5060** | Avell Storm 560 MN000149 | 1x 8 GB + 1 slot livre | 115 W | **R$ 8.409** | R$ 8.759 | QNC: R$ 6.909 / Noite: R$ 8.409 | [Avell](https://avell.com.br/storm-560-amd-ryzen-7-255-rtx5060) (`avell_QNC`) |
 | **50** | ACOMPANHAR | **RTX 5050** | ASUS TUF Gaming F16 FX608JHI-TU283W | 2x 8 GB + 0 livres | 115 W | **R$ 8.499** | R$ 8.499 | QNC: R$ 7.694 / Noite: R$ 8.229 | [KaBuM!](https://www.kabum.com.br/produto/1075555/notebook-asus-tuf-gamer-f16-tu283w-rtx-5050-core-i5-16-gb-ram-512-gb-ssd-windows-11-home-16-lcd-led-nivel-ips-fhd-144hz) |
 | **50** | ACOMPANHAR | **RTX 5060** | Notebook Avell STORM 560 AMD Ryzen 7 255 RTX 5060 | ? | 115 W | **R$ 8.799** | R$ 8.799 | QNC: — / Noite: R$ 8.499 | [Avell](https://benchpromos.com.br/notebooks/notebook-avell-storm-560-amd-ryzen-7-255-rtx-5060) |
-| **43** | Preço Normal / Caro | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-70R7 | 1x 8 GB + 1 slot livre | 75 W | **R$ 8.469** | R$ 8.819 | QNC: R$ 6.281 / Noite: R$ 6.389 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-gamer-acer-nitro-70r7-c7-8gb-ram-512ssd-rtx5050/up/MLBU5754877234) (`CASAELUZ (-R$ 130)`) |
 | **41** | Preço Normal / Caro | **RTX 5060** | Acer Aspire Nitro V16 ANV16-I31-791T | 2x 8 GB + 0 livres | 75 W | **R$ 8.363** | R$ 8.363 | QNC: R$ 6.756 / Noite: R$ 6.756 | [Magalu](https://benchpromos.com.br/notebooks/notebook-acer-nitro-v16-anv16i31791t-intel-core-7-240h-rtx-5060-16gb-ram-512gb-ssd-linux) (`Testar BLACKACER12 / ACERBF`) |
 | **40** | Preço Normal / Caro | **RTX 4060** | Gigabyte G5 KF-E3BR313SH | 2x 8 GB + 0 livres | 80 W | **R$ 8.212** | R$ 8.212 | QNC: R$ 7.775 / Noite: R$ 8.212 | [Amazon](https://www.amazon.com.br/Notebook-Gamer-Gigabyte-12500H-512GB/dp/B0CWPPFWKP) |
+| **40** | Preço Normal / Caro | **RTX 4060** | Notebook Lenovo LOQ 15IRX9 I7-14700HX RTX 4060 8GB 16GB RAM 512GB SSD Win11 | 16 GB | 115 W | **R$ 8.568** | R$ 8.568 | QNC: — / Noite: R$ 8.568 | [Lenovo](https://benchpromos.com.br/notebooks/notebook-lenovo-loq-15irx9-i714700hx-rtx-4060-8gb-16gb-ram-512gb-ssd-win11) |
+| **40** | Preço Normal / Caro | **RTX 4060** | Lenovo LOQ 83KH0002BR | 2x 8 GB + 0 livres | 100 W | **R$ 8.976** | R$ 8.976 | QNC: R$ 8.620 / Noite: R$ 8.976 | [Amazon](https://www.amazon.com.br/Notebook-Lenovo-15IRX9-i7-14700HX-Windows/dp/B0DSXLZVX9?smid=A1AW10I9BFRUK8) |
 | **38** | Preço Normal / Caro | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-59MF | 1x 8 GB + 1 slot livre | 75 W | **R$ 8.399** | R$ 8.749 | QNC: R$ 7.379 / Noite: R$ 7.999 | [Acer](https://br-store.acer.com/notebook-acer-anv16-i31-59mf--c5210h--8gb--512gb-ssd--rtx-5050--wnhcsl64--black--lcd-16-nh-u7jal-005/p) (`CYBERACER`) |
 | **38** | Preço Normal / Caro | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-7300 | 1x 8 GB + 1 slot livre | 75 W | **R$ 8.799** | R$ 9.149 | QNC: R$ 6.884 / Noite: R$ 6.884 | [Acer](https://br-store.acer.com/notebook-gamer-acer-nitro-v16-anv16-i31-7300-intel-core-7-240h-8gb-ram-512gb-ssd-rtx-5050-windows-11-home-16-wuxga/p) (`CYBERACER`) |
+| **31** | Preço Normal / Caro | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-70R7 | 1x 8 GB + 1 slot livre | 75 W | **R$ 8.469** | R$ 8.819 | QNC: R$ 6.281 / Noite: R$ 6.389 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-gamer-acer-nitro-70r7-c7-8gb-ram-512ssd-rtx5050/up/MLBU5754877234) (`CASAELUZ (-R$ 130)`) |
 | **16** | Preço Normal / Caro | **RTX 5060** | Lenovo LOQ Essential 83UX0006BO | 1x 16 GB + 1 slot livre | 65 W | **R$ 8.947** | R$ 8.947 | QNC: R$ 7.060 / Noite: R$ 7.819 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-gamer-lenovo-loq-e-15irx11-intel-core-i5-13450hx-16gb-512gb-ssd-rtx-5060-windows-11-156-83ux0006bo-luna-grey/p/MLB75628467) (`CASAELUZ (-R$ 130)`) |
 
 ### 🏷️ Ofertas -10000 (R$ 9.001 a R$ 10.000) — 15 notebook(s)
@@ -73,19 +73,19 @@
 | **50** | ACOMPANHAR | **RTX 5050** | ASUS TUF Gaming F16 FX608JHI-TU293W | 2x 8 GB + 0 livres | 115 W | **R$ 10.259** | R$ 10.259 | QNC: R$ 9.404 / Noite: R$ 10.259 | [ASUS](https://br.store.asus.com/notebook-asus-tuf-gaming-f16-fx608jhi-tu293w-jaeger-gray.html) (`A5US (-5%)`) |
 | **50** | ACOMPANHAR | **RTX 5060** | Notebook Avell STORM 560 i9-14900HX RTX 5060 | ? | 115 W | **R$ 10.299** | R$ 10.299 | QNC: — / Noite: R$ 9.499 | [Avell](https://benchpromos.com.br/notebooks/notebook-avell-storm-560-i914900hx-rtx-5060) |
 | **50** | ACOMPANHAR | **RTX 5060** | Notebook Avell ION A65 Intel Core i9 14900HX RTX 5060 | ? | 115 W | **R$ 10.299** | R$ 10.299 | QNC: — / Noite: R$ 9.499 | [Avell](https://benchpromos.com.br/notebooks/notebook-avell-ion-a65-intel-core-i9-14900hx-rtx-5060) |
-| **50** | ACOMPANHAR | **RTX 5060** | Acer Aspire Nitro V16 ANV16-I31-70Z0 | 2x 8 GB + 0 livres | 75 W | **R$ 10.369** | R$ 10.369 | QNC: R$ 7.769 / Noite: R$ 7.919 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-gamer-acer-nitro-v16-anv16-i31-70z0-intel-core-7-240h-16gb-ram-512gb-ssd-rtx5060-windows-11-home-16/p/MLB78805126) (`CASAELUZ (-R$ 130)`) |
+| **38** | Preço Normal / Caro | **RTX 5060** | Acer Aspire Nitro V16 ANV16-I31-70Z0 | 2x 8 GB + 0 livres | 75 W | **R$ 10.369** | R$ 10.369 | QNC: R$ 7.769 / Noite: R$ 7.919 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-gamer-acer-nitro-v16-anv16-i31-70z0-intel-core-7-240h-16gb-ram-512gb-ssd-rtx5060-windows-11-home-16/p/MLB78805126) (`CASAELUZ (-R$ 130)`) |
 | **31** | Preço Normal / Caro | **RTX 4060** | Acer Aspire Nitro V15 ANV15-52-790M | 1x 16 GB + 1 slot livre | 75 W | **R$ 10.974** | R$ 10.974 | QNC: R$ 6.420 / Noite: R$ 7.699 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-gamer-acer-nitro-v15-anv15-52-790m-intel-core-i7-13620h-13g-16gb-ram-512gb-ssd-rtx4060-156/p/MLB54279932) (`CASAELUZ (-R$ 130)`) |
 
 ### 🏷️ Ofertas -12000 (R$ 11.001 a R$ 12.000) — 8 notebook(s)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
 |---:|---|---|---|---|---:|---:|---:|---|---|
 | **64** | BOA PROMOÇÃO | **RTX 5060** | Lenovo Legion 5i 83N20000BO | 1x 16 GB + 1 slot livre | 115 W | **R$ 11.831** | R$ 11.831 | QNC: R$ 11.831 / Noite: R$ 11.831 | [Lenovo](https://www.lenovo.com/br/pt/p/laptops/legion-laptops/legion-5-series/lenovo-legion-5i-gen-10-15-inch-intel/83n20000bo) (`AMIGOLENOVO (-4%)`) |
-| **62** | BOA PROMOÇÃO | **RTX 5070** | Avell Ion A70 5070 MN000120 | 2x 8 GB + 0 livres | 115 W | **R$ 11.664** | R$ 11.664 | QNC: R$ 10.888 / Noite: R$ 10.999 | [Avell](https://avell.com.br/ion-a70-black-ultra7-155h-rtx5070) (`avell_QNC`) |
 | **62** | BOA PROMOÇÃO | **RTX 5070** | Notebook Avell Ion A70 Black Intel Core Ultra 7 155H RTX 5070 | ? | 115 W | **R$ 11.799** | R$ 11.799 | QNC: — / Noite: R$ 11.799 | [Avell](https://benchpromos.com.br/notebooks/notebook-avell-ion-a70-black-intel-core-ultra-7-155h-rtx-5070) |
 | **55** | ACOMPANHAR | **RTX 5060** | Notebook Lenovo Legion 5i Gen 10 OLED Intel Core Ultra 7 255HX RTX 5060 16GB RAM 1TB SSD Windows 11 | 16 GB | 115 W | **R$ 11.832** | R$ 11.832 | QNC: — / Noite: R$ 11.832 | [Lenovo](https://benchpromos.com.br/notebooks/notebook-lenovo-legion-5i-gen-10-oled-intel-core-ultra-7-255hx-rtx-5060-16gb-ram-1tb-ssd-windows-11) |
 | **50** | ACOMPANHAR | **RTX 5060** | ASUS TUF Gaming F16 FX608JMI-TU326W | 2x 8 GB + 0 livres | 115 W | **R$ 11.114** | R$ 11.114 | QNC: R$ 10.755 / Noite: R$ 11.114 | [ASUS](https://br.store.asus.com/notebook-asus-tuf-gaming-f16-fx608jmi-tu326w-jaeger-gray.html) (`A5US (-5%)`) |
 | **50** | ACOMPANHAR | **RTX 5070** | Avell Storm 570 MN000126 | 2x 8 GB + 0 livres | 115 W | **R$ 11.364** | R$ 11.364 | QNC: R$ 10.864 / Noite: R$ 10.864 | [Avell](https://avell.com.br/storm-570-intel-core-i9-14900hx-rtx5070) (`avell_QNC`) |
 | **50** | ACOMPANHAR | **RTX 5070** | Notebook Avell STORM 570 i9 14900HX RTX 5070 | ? | 115 W | **R$ 11.499** | R$ 11.499 | QNC: — / Noite: R$ 10.999 | [Avell](https://benchpromos.com.br/notebooks/notebook-avell-storm-570-i9-14900hx-rtx-5070) |
+| **50** | ACOMPANHAR | **RTX 5070** | Avell Ion A70 5070 MN000120 | 2x 8 GB + 0 livres | 115 W | **R$ 11.664** | R$ 11.664 | QNC: R$ 10.888 / Noite: R$ 10.999 | [Avell](https://avell.com.br/ion-a70-black-ultra7-155h-rtx5070) (`avell_QNC`) |
 | **43** | Preço Normal / Caro | **RTX 4070** | Notebook Gamer NAVE SuperNova i9-14900Hx RTX 4070 TELA 16" 240hz GM6IX7X | 16 GB | 115 W | **R$ 11.972** | R$ 11.972 | QNC: — / Noite: R$ 11.613 | [NAVE](https://navegamer.com.br/products/notebook-gamer-nave-supernova-i9-14900hx-rtx-4070-gm6ix7x) |
 
 ### 🏷️ Ofertas -13000 (R$ 12.001 a R$ 13.000) — 7 notebook(s)
@@ -139,7 +139,7 @@
 ### 🏷️ Ofertas -20000 (R$ 19.001 a R$ 20.000) — 1 notebook(s)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
 |---:|---|---|---|---|---:|---:|---:|---|---|
-| **52** | ACOMPANHAR | **RTX 4070** | Acer Predator Helios 16 PH16-72-72JA | 2x 16 GB + 0 livres | 140 W | **R$ 19.869** | R$ 19.869 | QNC: R$ 15.629 / Noite: R$ 15.629 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-predator-helios-com-inteligencia-artificial-intel-core-i7-14700hx-de-14-geracao-32gb-1tbssd-rtx-4070-windows-11-home-16-wqxga-ph16-72-72ja-preto/p/MLB38830786) (`CASAELUZ (-R$ 130)`) |
+| **40** | Preço Normal / Caro | **RTX 4070** | Acer Predator Helios 16 PH16-72-72JA | 2x 16 GB + 0 livres | 140 W | **R$ 19.869** | R$ 19.869 | QNC: R$ 15.629 / Noite: R$ 15.629 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-predator-helios-com-inteligencia-artificial-intel-core-i7-14700hx-de-14-geracao-32gb-1tbssd-rtx-4070-windows-11-home-16-wqxga-ph16-72-72ja-preto/p/MLB38830786) (`CASAELUZ (-R$ 130)`) |
 
 ### 🏷️ Ofertas -21000 (R$ 20.001 a R$ 21.000) — 1 notebook(s)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
@@ -174,7 +174,7 @@
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
 |---:|---|---|---|---|---:|---:|---:|---|---|
 | **78** | IMPERDÍVEL | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-56YV | 2x 8 GB + 0 livres | 75 W | **R$ 5.999** | R$ 5.999 | QNC: R$ 5.799 / Noite: R$ 5.856 | [Acer](https://benchpromos.com.br/notebooks/notebook-acer-nitro-v16-anv16i3156yv-intel-core-5-210h-rtx-5050-16gb-ram-512gb-ssd-linux) (`Testar BLACKACER12 / ACERBF`) |
-| **73** | BOA PROMOÇÃO | **RTX 5050** | ASUS Gaming V16 V3607VH-RP213 | 1x 8 GB + 1 slot livre | 75 W | **R$ 5.699** | R$ 6.049 | QNC: R$ 5.273 / Noite: R$ 5.488 | [Amazon](https://www.amazon.com.br/Notebook-Gamer-Rp213-512gb-Linux/dp/B0H7SWMJV2) |
+| **61** | ACOMPANHAR | **RTX 5050** | ASUS Gaming V16 V3607VH-RP213 | 1x 8 GB + 1 slot livre | 75 W | **R$ 5.699** | R$ 6.049 | QNC: R$ 5.273 / Noite: R$ 5.488 | [Amazon](https://www.amazon.com.br/Notebook-Gamer-Rp213-512gb-Linux/dp/B0H7SWMJV2) |
 | **100** | IMPERDÍVEL | **RTX 5060** | Acer Aspire Nitro V16 ANV16-I31-52PL | 2x 8 GB + 0 livres | 75 W | **R$ 6.749** | R$ 6.749 | QNC: R$ 7.207 / Noite: R$ 6.749 | [KaBuM!](https://benchpromos.com.br/notebooks/notebook-acer-nitro-v16-anv16i3152pl-intel-core-5-210h-rtx-5060-16gb-ram-512gb-ssd-linux) (`Testar BLACKACER12 / ACERBF`) |
 | **52** | ACOMPANHAR | **RTX 5050** | ASUS Gaming V16 V3607VH-RP106W | 2x 8 GB + 0 livres | 75 W | **R$ 6.839** | R$ 6.839 | QNC: R$ 6.839 / Noite: R$ 6.839 | [ASUS](https://br.store.asus.com/notebook-asus-v16-v3607vh-rp106w-matte-black.html) (`A5US (-5%)`) |
 | **41** | Preço Normal / Caro | **RTX 5060** | Acer Aspire Nitro V16 ANV16-I31-58MM | 1x 8 GB + 1 slot livre | 75 W | **R$ 7.299** | R$ 7.649 | QNC: R$ 5.882 / Noite: R$ 5.999 | [Mercado Livre](https://benchpromos.com.br/notebooks/notebook-acer-nitro-v16-anv16i3158mm-intel-core-5-210h-rtx-5060-8gb-ram-512gb-ssd-linux) (`CASAELUZ (-R$ 130)`) |
