@@ -1,7 +1,7 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-12-17 20:05` | **Rodadas:** `173` (desde `2026-11-27 00:36`)
-- **Catálogo em estoque:** `68` | **Imperdíveis:** `6` | **Boas promoções:** `7` | **16 GB + 1 slot livre:** `4` | **Radar Comunidade:** `0`
+- **Última atualização:** `2026-12-17 23:18` | **Rodadas:** `174` (desde `2026-11-27 00:36`)
+- **Catálogo em estoque:** `68` | **Imperdíveis:** `7` | **Boas promoções:** `6` | **16 GB + 1 slot livre:** `4` | **Radar Comunidade:** `0`
 - **Por faixa Pix:** **Ofertas -7000:** `4` | **Ofertas -8000:** `13` | **Ofertas -9000:** `9` | **Ofertas -10000:** `12` | **Ofertas -11000:** `5` | **Ofertas -12000:** `5` | **Ofertas -13000:** `6` | **Ofertas -14000:** `6` | **Ofertas -15000:** `1` | **Ofertas -17000:** `5` | **Ofertas -20000:** `1` | **Ofertas -26000:** `1`
 
 ## 1. Ofertas por Faixa de Preço (-6000, -7000, -8000, -9000...)
@@ -63,7 +63,7 @@
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
 |---:|---|---|---|---|---:|---:|---:|---|---|
 | **87** | IMPERDÍVEL | **RTX 5070** | Acer Predator Helios Neo 16 AI PHN16-73-76TF | 2x 8 GB + 0 livres | 115 W | **R$ 10.259** | R$ 10.259 | QNC: R$ 9.151 / Noite: R$ 9.151 | [Acer](https://br-store.acer.com/notebook-acer-phn16-73-76tf--cu7255hx--16gb--512gb-ssd--8g-gddr7--rtx5070--wnhasl64--black--lcd-16-nh-u2pal-001/p) (`FICACOMIGO (-5%)`) |
-| **75** | BOA PROMOÇÃO | **RTX 5070** | Avell Storm 570 MN000126 | 2x 8 GB + 0 livres | 115 W | **R$ 10.864** | R$ 10.864 | QNC: R$ 10.864 / Noite: R$ 10.864 | [Avell](https://avell.com.br/storm-570-intel-core-i9-14900hx-rtx5070) (`avell_QNC`) |
+| **81** | IMPERDÍVEL | **RTX 5070** | Avell Storm 570 MN000126 | 2x 8 GB + 0 livres | 115 W | **R$ 10.864** | R$ 10.864 | QNC: R$ 10.864 / Noite: R$ 10.864 | [Avell](https://avell.com.br/storm-570-intel-core-i9-14900hx-rtx5070) (`avell_QNC`) |
 | **52** | ACOMPANHAR | **RTX 4060** | Acer Predator Helios Neo PHN16-71-72W6 | 2x 8 GB + 0 livres | 140 W | **R$ 10.999** | R$ 10.999 | QNC: — / Noite: R$ 10.999 | [Mercado Livre](https://benchpromos.com.br/notebooks/notebook-predator-helios-neo-phn167172w6-i713650hx-13-windows-11-home-16gb-512gb-ssd-rtx-4060-16-wuxga) |
 | **50** | ACOMPANHAR | **RTX 5050** | ASUS TUF Gaming F16 FX608JHI-TU293W | 2x 8 GB + 0 livres | 115 W | **R$ 10.259** | R$ 10.259 | QNC: R$ 9.404 / Noite: R$ 10.259 | [ASUS](https://br.store.asus.com/notebook-asus-tuf-gaming-f16-fx608jhi-tu293w-jaeger-gray.html) (`A5US (-5%)`) |
 | **50** | ACOMPANHAR | **RTX 5070** | Notebook Avell STORM 570 i9 14900HX RTX 5070 | ? | 115 W | **R$ 10.999** | R$ 10.999 | QNC: — / Noite: R$ 10.999 | [Avell](https://benchpromos.com.br/notebooks/notebook-avell-storm-570-i9-14900hx-rtx-5070) |
