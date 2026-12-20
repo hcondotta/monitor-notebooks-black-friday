@@ -1,8 +1,8 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-12-19 20:00` | **Rodadas:** `183` (desde `2026-11-27 00:36`)
-- **Catálogo em estoque:** `66` | **Imperdíveis:** `6` | **Boas promoções:** `7` | **16 GB + 1 slot livre:** `4` | **Radar Comunidade:** `0`
-- **Por faixa Pix:** **Ofertas -7000:** `4` | **Ofertas -8000:** `13` | **Ofertas -9000:** `10` | **Ofertas -10000:** `11` | **Ofertas -11000:** `6` | **Ofertas -12000:** `4` | **Ofertas -13000:** `6` | **Ofertas -14000:** `5` | **Ofertas -15000:** `1` | **Ofertas -17000:** `5` | **Ofertas -26000:** `1`
+- **Última atualização:** `2026-12-19 22:55` | **Rodadas:** `184` (desde `2026-11-27 00:36`)
+- **Catálogo em estoque:** `67` | **Imperdíveis:** `6` | **Boas promoções:** `7` | **16 GB + 1 slot livre:** `4` | **Radar Comunidade:** `0`
+- **Por faixa Pix:** **Ofertas -7000:** `4` | **Ofertas -8000:** `13` | **Ofertas -9000:** `10` | **Ofertas -10000:** `11` | **Ofertas -11000:** `6` | **Ofertas -12000:** `4` | **Ofertas -13000:** `6` | **Ofertas -14000:** `5` | **Ofertas -15000:** `1` | **Ofertas -17000:** `5` | **Ofertas -20000:** `1` | **Ofertas -26000:** `1`
 
 ## 1. Ofertas por Faixa de Preço (-6000, -7000, -8000, -9000...)
 ### 🏷️ Ofertas -7000 (R$ 6.001 a R$ 7.000) — 4 notebook(s)
@@ -109,6 +109,11 @@
 | **50** | ACOMPANHAR | **RTX 5070** | Notebook Lenovo Legion 5i Gen 10 OLED Intel Core Ultra 7 255HX RTX 5070 32GB RAM 1TB SSD Windows 11 | 32 GB | 115 W | **R$ 16.675** | R$ 16.675 | QNC: — / Noite: R$ 15.504 | [Lenovo](https://benchpromos.com.br/notebooks/notebook-lenovo-legion-5i-gen-10-oled-intel-core-ultra-7-255hx-rtx-5070-32gb-ram-1tb-ssd-windows-11) |
 | **50** | ACOMPANHAR | **RTX 5070** | Gigabyte AORUS A18 3WHK3USC64SH | 2x 16 GB + 0 livres | 80 W | **R$ 16.999** | R$ 16.999 | QNC: R$ 7.599 / Noite: R$ 16.499 | [KaBuM!](https://www.kabum.com.br/produto/1005312/notebook-gamer-gigabyte-gaming-a18-18-qhd-165hz-amd-ryzen-7-260-32gb-1tb-ssd-nvidia-rtx-5070-w11-home-3whk3usc64sh) |
 | **38** | Preço Normal / Caro | **RTX 5050** | Dell Alienware 16 Aurora AC16-C7240H-M90 | 2x 16 GB + 0 livres | 80 W | **R$ 16.768** | R$ 16.768 | QNC: R$ 12.783 / Noite: R$ 13.039 | [Dell](https://www.dell.com/pt-br/shop/notebooks-gamer/spd/alienware16auroraac16250/ac16250_ltd_42) (`AFFCJCUPOMGM (-4.99%)`) |
+
+### 🏷️ Ofertas -20000 (R$ 19.001 a R$ 20.000) — 1 notebook(s)
+| Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
+|---:|---|---|---|---|---:|---:|---:|---|---|
+| **40** | Preço Normal / Caro | **RTX 4070** | Acer Predator Helios 16 PH16-72-72JA | 2x 16 GB + 0 livres | 140 W | **R$ 19.999** | R$ 19.999 | QNC: — / Noite: R$ 15.629 | [Mercado Livre](https://www.mercadolivre.com.br/notebook-predator-helios-com-inteligencia-artificial-intel-core-i7-14700hx-de-14-geracao-32gb-1tbssd-rtx-4070-windows-11-home-16-wqxga-ph16-72-72ja-preto/p/MLB38830786) |
 
 ### 🏷️ Ofertas -26000 (R$ 25.001 a R$ 26.000) — 1 notebook(s)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
