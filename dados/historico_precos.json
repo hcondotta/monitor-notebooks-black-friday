@@ -1549,6 +1549,14 @@
       "community_deals": 0,
       "good_deals": 13,
       "duration_s": 19.4
+    },
+    {
+      "ts": "2026-12-23 12:47",
+      "total_collected": 184,
+      "in_stock": 64,
+      "community_deals": 0,
+      "good_deals": 15,
+      "duration_s": 14.6
     }
   ],
   "items": {
@@ -2158,14 +2166,8 @@
       "min_url": "https://www.amazon.com.br/dp/B0HPR9J2RD",
       "min_coupon": "",
       "last_price": 7027.98,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 6756.64,
-          "store": "Amazon",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 6756.64,
@@ -2735,6 +2737,12 @@
           "price": 7027.98,
           "store": "Shopee",
           "coupon": "FICACOMIGO"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 7027.98,
+          "store": "Shopee",
+          "coupon": "FICACOMIGO"
         }
       ]
     },
@@ -2751,14 +2759,8 @@
       "min_url": "https://www.magazinevoce.com.br/magazinequalnotebook/notebook-gamer-acer-nitro-v16-anv16-i31-730p-intel-core-7-240h-8gb-ram-512gb-ssd-rtx-5060-linux-wuxga/p/dja187a9ag/in/nota/?seller_id=aceroficial",
       "min_coupon": "TOMA500 (-R$ 500)",
       "last_price": 6999.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 7020.0,
-          "store": "Magalu",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 7020.0,
@@ -3328,6 +3330,12 @@
           "price": 6999.0,
           "store": "Shopee",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 6999.0,
+          "store": "Shopee",
+          "coupon": ""
         }
       ]
     },
@@ -3344,14 +3352,8 @@
       "min_url": "https://www.mercadolivre.com.br/notebook-gamer-acer-nitro-v16-anv16-i31-58mm-intel-core-5-210h-8gb-ram-512gb-ssd-rtx-5060-linux-16-wuxga/p/MLB81506790",
       "min_coupon": "400 OFF (-R$ 400)",
       "last_price": 7219.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 6399.0,
-          "store": "Mercado Livre",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 6399.0,
@@ -3921,6 +3923,12 @@
           "price": 7219.0,
           "store": "Mercado Livre",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 7219.0,
+          "store": "Mercado Livre",
+          "coupon": ""
         }
       ]
     },
@@ -3937,14 +3945,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-acer-nitro-v16-anv16i3152pl-intel-core-5-210h-rtx-5060-16gb-ram-512gb-ssd-linux",
       "min_coupon": "",
       "last_price": 6929.1,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 6749.1,
-          "store": "KaBuM!",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 6749.1,
@@ -4514,6 +4516,12 @@
           "price": 6929.1,
           "store": "KaBuM!",
           "coupon": "FICACOMIGO"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 6929.1,
+          "store": "KaBuM!",
+          "coupon": "FICACOMIGO"
         }
       ]
     },
@@ -4530,14 +4538,8 @@
       "min_url": "https://br.store.asus.com/notebook-asus-tuf-gaming-f16-fx608jmi-tu326w-jaeger-gray.html",
       "min_coupon": "A5US (-5%)",
       "last_price": 11114.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 11114.0,
-          "store": "ASUS",
-          "coupon": "A5US"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 11114.0,
@@ -5107,6 +5109,12 @@
           "price": 11114.0,
           "store": "ASUS",
           "coupon": "A5US"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 11114.0,
+          "store": "ASUS",
+          "coupon": "A5US"
         }
       ]
     },
@@ -5325,14 +5333,8 @@
       "min_url": "https://www.kabum.com.br/produto/1073192/notebook-gamer-acer-nitro-v16-anv16-i31-70z0-intel-core-7-240h-16gb-ram-512gb-ssd-rtx5060-windows-11-home-16-",
       "min_coupon": "",
       "last_price": 8022.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 8499.0,
-          "store": "Mercado Livre",
-          "coupon": "400 OFF"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 8499.0,
@@ -5899,6 +5901,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 8022.0,
+          "store": "Acer",
+          "coupon": "FICACOMIGO"
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 8022.0,
           "store": "Acer",
           "coupon": "FICACOMIGO"
@@ -6493,14 +6501,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-acer-nitro-v16-anv16i31541m-intel-core-5-210h-rtx-5060-16gb-ram-512gb-ssd-windows-11-home",
       "min_coupon": "",
       "last_price": 7726.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 7109.0,
-          "store": "KaBuM!",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 7109.0,
@@ -7070,6 +7072,12 @@
           "price": 7726.0,
           "store": "Shopee",
           "coupon": "CUPOM DE LOJA"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 7726.0,
+          "store": "Shopee",
+          "coupon": "CUPOM DE LOJA"
         }
       ]
     },
@@ -7086,14 +7094,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-samsung-galaxy-book6-ultra-16-np960ujhyg1br-intel-core-ultra-7-356h-rtx-5060-32gb-ram-1tb-ssd-windows-11-home",
       "min_coupon": "",
       "last_price": 14849.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 13386.71,
-          "store": "Samsung",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 13386.71,
@@ -7663,6 +7665,12 @@
           "price": 14849.0,
           "store": "Samsung",
           "coupon": "MEUDESCONTO"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 14849.0,
+          "store": "Samsung",
+          "coupon": "MEUDESCONTO"
         }
       ]
     },
@@ -7679,14 +7687,8 @@
       "min_url": "https://www.mercadolivre.com.br/notebook-gamer-rog-s5007w-rtx5060-core-ultra9-16gb-512gb-w11/up/MLBU4515025881",
       "min_coupon": "MELHORDABLACK (-R$ 370)",
       "last_price": 12143.08,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 11826.0,
-          "store": "Mercado Livre",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 11826.0,
@@ -8256,6 +8258,12 @@
           "price": 12143.08,
           "store": "Shopee",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 12143.08,
+          "store": "Shopee",
+          "coupon": ""
         }
       ]
     },
@@ -8272,14 +8280,8 @@
       "min_url": "https://br.store.asus.com/notebook-asus-v16-v3607vm-rp138w-matte-black.html",
       "min_coupon": "A5US (-5%)",
       "last_price": 7694.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 7694.0,
-          "store": "ASUS",
-          "coupon": "A5US"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 7694.0,
@@ -8846,6 +8848,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 7694.0,
+          "store": "ASUS",
+          "coupon": "A5US"
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 7694.0,
           "store": "ASUS",
           "coupon": "A5US"
@@ -8865,14 +8873,8 @@
       "min_url": "https://avell.com.br/storm-560-amd-ryzen-7-255-rtx5060",
       "min_coupon": "avell_QNC",
       "last_price": 8664.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 8409.0,
-          "store": "Avell",
-          "coupon": "avell_QNC"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 8409.0,
@@ -9439,6 +9441,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 8664.0,
+          "store": "Avell",
+          "coupon": "avell_QNC"
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 8664.0,
           "store": "Avell",
           "coupon": "avell_QNC"
@@ -10745,14 +10753,8 @@
       "min_url": "https://avell.com.br/storm-560-intel-core-i7-14650hx-rtx5060",
       "min_coupon": "avell_QNC",
       "last_price": 8864.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-27 03:30",
-          "price": 99999.0,
-          "store": "QNC",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-27 04:00",
           "price": 99999.0,
@@ -11322,6 +11324,12 @@
           "price": 8864.0,
           "store": "Avell",
           "coupon": "avell_QNC"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 8864.0,
+          "store": "Avell",
+          "coupon": "avell_QNC"
         }
       ]
     },
@@ -11338,14 +11346,8 @@
       "min_url": "https://s.shopee.com.br/5LDYdPL0H0",
       "min_coupon": "",
       "last_price": 9077.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 7819.0,
-          "store": "Shopee",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 7819.0,
@@ -11912,6 +11914,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 9077.0,
+          "store": "Mercado Livre",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 9077.0,
           "store": "Mercado Livre",
           "coupon": ""
@@ -12524,14 +12532,8 @@
       "min_url": "https://avell.com.br/ion-a65-intel-core-i9-14900hx-rtx5060",
       "min_coupon": "avell_QNC",
       "last_price": 9864.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 9364.0,
-          "store": "Avell",
-          "coupon": "avell_QNC"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 9364.0,
@@ -13098,6 +13100,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 9864.0,
+          "store": "Avell",
+          "coupon": "avell_QNC"
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 9864.0,
           "store": "Avell",
           "coupon": "avell_QNC"
@@ -13319,14 +13327,8 @@
       "min_url": "https://avell.com.br/storm-560-intel-core-i9-14900hx-rtx5060",
       "min_coupon": "avell_QNC",
       "last_price": 9864.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 9364.0,
-          "store": "Avell",
-          "coupon": "avell_QNC"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 9364.0,
@@ -13893,6 +13895,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 9864.0,
+          "store": "Avell",
+          "coupon": "avell_QNC"
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 9864.0,
           "store": "Avell",
           "coupon": "avell_QNC"
@@ -13912,14 +13920,8 @@
       "min_url": "https://avell.com.br/ion-a70-black-ultra7-155h-rtx5060",
       "min_coupon": "avell_QNC",
       "last_price": 9764.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 8864.0,
-          "store": "Avell",
-          "coupon": "avell_QNC"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 8864.0,
@@ -14486,6 +14488,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 9764.0,
+          "store": "Avell",
+          "coupon": "avell_QNC"
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 9764.0,
           "store": "Avell",
           "coupon": "avell_QNC"
@@ -15111,14 +15119,8 @@
       "min_url": "https://www.lenovo.com/br/pt/p/laptops/legion-laptops/legion-5-series/lenovo-legion-5i-gen-10-15-inch-intel/83n20000bo",
       "min_coupon": "AMIGOLENOVO (-4%)",
       "last_price": 12759.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 11831.0,
-          "store": "KaBuM!",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 11831.0,
@@ -15688,6 +15690,12 @@
           "price": 12759.0,
           "store": "KaBuM!",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 12759.0,
+          "store": "KaBuM!",
+          "coupon": ""
         }
       ]
     },
@@ -15704,14 +15712,8 @@
       "min_url": "https://br.store.asus.com/notebook-gamer-asus-rog-strix-g16-g615jmr-s5001w-eclipse-gray-nac.html",
       "min_coupon": "A5US (-5%)",
       "last_price": 12390.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 13493.0,
-          "store": "Amazon",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 13493.0,
@@ -16281,6 +16283,12 @@
           "price": 12390.0,
           "store": "Mercado Livre",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 12390.0,
+          "store": "Mercado Livre",
+          "coupon": ""
         }
       ]
     },
@@ -16297,14 +16305,8 @@
       "min_url": "https://www.kabum.com.br/produto/1081899/notebook-asus-tuf-gaming-f16-intel-core-i7-nvidia-geforce-rtx-5050-16gb-512gb-keepos-16-lcd-led-fhd-jaeger-gray",
       "min_coupon": "",
       "last_price": 9831.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 9774.0,
-          "store": "KaBuM!",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 9774.0,
@@ -16871,6 +16873,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 9831.0,
+          "store": "ASUS",
+          "coupon": "A5US"
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 9831.0,
           "store": "ASUS",
           "coupon": "A5US"
@@ -17483,14 +17491,8 @@
       "min_url": "https://www.kabum.com.br/produto/1086156/notebook-gamer-acer-nitro-v16-anv16-i31-7300-intel-core-7-240h-8gb-ram-512gb-ssd-rtx-5050-windows-11-home-16-wuxga",
       "min_coupon": "",
       "last_price": 8799.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 6999.0,
-          "store": "KaBuM!",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 6999.0,
@@ -18060,6 +18062,12 @@
           "price": 8799.0,
           "store": "Acer",
           "coupon": "FECHA2026"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 8799.0,
+          "store": "Acer",
+          "coupon": "FECHA2026"
         }
       ]
     },
@@ -18076,14 +18084,8 @@
       "min_url": "https://www.magazinevoce.com.br/magazinequalnotebook/notebook-gamer-acer-nitro-v16-anv16-i31-70r7-intel-core-7-240h-8gb-ram-512gb-ssd-rtx-5050-linux-wuxga/p/bec7f80k4e/in/nota/?seller_id=aceroficial",
       "min_coupon": "TOMA500 (-R$ 500)",
       "last_price": 6839.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 6569.0,
-          "store": "KaBuM!",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 6569.0,
@@ -18653,6 +18655,12 @@
           "price": 6839.0,
           "store": "Mercado Livre",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 6839.0,
+          "store": "Mercado Livre",
+          "coupon": ""
         }
       ]
     },
@@ -18668,15 +18676,9 @@
       "min_store": "Magalu",
       "min_url": "https://www.magazinevoce.com.br/magazinequalnotebook/notebook-gamer-acer-nitro-v16-anv16-i31-52er-intel-core-5-210h-8gb-ram-512gb-ssd-rtx-5050-linux-wuxga/p/fc7jjk749a/in/nota/?seller_id=aceroficial",
       "min_coupon": "TOMA500 (-R$ 500)",
-      "last_price": 10149.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_price": 6599.0,
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 7199.0,
-          "store": "Acer",
-          "coupon": "BLACKMARI"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 7199.0,
@@ -19246,6 +19248,12 @@
           "price": 10149.0,
           "store": "Magalu",
           "coupon": "TOMA300"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 6599.0,
+          "store": "KaBuM!",
+          "coupon": ""
         }
       ]
     },
@@ -19262,14 +19270,8 @@
       "min_url": "https://www.mercadolivre.com.br/notebook-gamer-acer-nitro-v16-anv16-i31-71bd-intel-core-7-240h-16gb-ram-512gb-ssd-rtx-5050-linux-16-wuxga/p/MLB80350701",
       "min_coupon": "400 OFF (-R$ 400)",
       "last_price": 8799.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 7649.0,
-          "store": "Acer",
-          "coupon": "BLACKMARI"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 7649.0,
@@ -19839,6 +19841,12 @@
           "price": 8799.0,
           "store": "Mercado Livre",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 8799.0,
+          "store": "Amazon",
+          "coupon": ""
         }
       ]
     },
@@ -19855,14 +19863,8 @@
       "min_url": "https://br-store.acer.com/notebook-acer-anv16-i31-56yv-c5210h-16gb-512gb-ssd-rtx-5050-agpos-black-lcd-16-nh-u7gal-002/p",
       "min_coupon": "ACERBF",
       "last_price": 7299.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 5999.0,
-          "store": "Acer",
-          "coupon": "ACERBF"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 5999.0,
@@ -20432,6 +20434,12 @@
           "price": 7299.0,
           "store": "Amazon",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 7299.0,
+          "store": "Amazon",
+          "coupon": ""
         }
       ]
     },
@@ -20448,14 +20456,8 @@
       "min_url": "https://br.store.asus.com/notebook-asus-tuf-gaming-f16-fx608jhi-tu293w-jaeger-gray.html",
       "min_coupon": "A5US (-5%)",
       "last_price": 10259.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 10259.0,
-          "store": "ASUS",
-          "coupon": "A5US"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 10259.0,
@@ -21022,6 +21024,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 10259.0,
+          "store": "ASUS",
+          "coupon": "A5US"
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 10259.0,
           "store": "ASUS",
           "coupon": "A5US"
@@ -21041,14 +21049,8 @@
       "min_url": "https://site.fastshop.com.br/notebook-asus-tuf-gamer-f16-fx608jhirtx-5050-corei5-16gb-ram-512gb-ssd-wind11-hometela-144hz-16-lcd-led-nivel-ips-fhd---tu283w-186758/p",
       "min_coupon": "",
       "last_price": 8549.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 8499.0,
-          "store": "KaBuM!",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 8499.0,
@@ -21618,6 +21620,12 @@
           "price": 8549.0,
           "store": "ASUS",
           "coupon": "A5US"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 8549.0,
+          "store": "ASUS",
+          "coupon": "A5US"
         }
       ]
     },
@@ -21634,7 +21642,7 @@
       "min_url": "https://avell.com.br/storm-550-amd-ryzen-7-255-rtx5050",
       "min_coupon": "avell_QNC",
       "last_price": 7909.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
         {
           "ts": "2026-11-27 00:36",
@@ -22037,6 +22045,12 @@
           "price": 7909.0,
           "store": "Avell",
           "coupon": "avell_QNC"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 7909.0,
+          "store": "Avell",
+          "coupon": "avell_QNC"
         }
       ]
     },
@@ -22053,14 +22067,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-acer-nitro-v16-anv16i3159mf-intel-core-5-210h-rtx-5050-8gb-ram-512gb-ssd-windows-11-home",
       "min_coupon": "FECHA2026",
       "last_price": 6546.12,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 8599.0,
-          "store": "Acer",
-          "coupon": "ACERBF"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 8599.0,
@@ -22630,6 +22638,12 @@
           "price": 6546.12,
           "store": "Mercado Livre",
           "coupon": "FECHA2026"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 6546.12,
+          "store": "Mercado Livre",
+          "coupon": "FECHA2026"
         }
       ]
     },
@@ -22646,14 +22660,8 @@
       "min_url": "https://www.mercadolivre.com.br/notebook-gamer-acer-nitro-v16-anv16-i31-50zu-intel-core-5-210h-16gb-ram-512gb-ssd-rtx5050-windows-11-home-16/p/MLB78805079",
       "min_coupon": "400 OFF (-R$ 400)",
       "last_price": 7999.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 8099.0,
-          "store": "Acer",
-          "coupon": "BLACKMARI"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 8099.0,
@@ -23223,6 +23231,12 @@
           "price": 7999.0,
           "store": "Mercado Livre",
           "coupon": "FICACOMIGO"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 7999.0,
+          "store": "Mercado Livre",
+          "coupon": "FICACOMIGO"
         }
       ]
     },
@@ -23239,14 +23253,8 @@
       "min_url": "https://www.mercadolivre.com.br/notebook-asus-gamer-v16-rp213-rtx-5050-core-5-8gb-ram-512gb-ssd-linux-16-lcd-led-fhd-144hz-nivel-ips/p/MLB74888318",
       "min_coupon": "MEUDESCONTOBLACK (-R$ 270)",
       "last_price": 7199.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 5984.0,
-          "store": "ASUS",
-          "coupon": "A5US"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 5984.0,
@@ -23813,6 +23821,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 7199.0,
+          "store": "Mercado Livre",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 7199.0,
           "store": "Mercado Livre",
           "coupon": ""
@@ -26377,14 +26391,8 @@
       "min_url": "https://br.store.asus.com/notebook-asus-v16-v3607vh-rp106w-matte-black.html",
       "min_coupon": "A5US (-5%)",
       "last_price": 6839.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 6839.0,
-          "store": "ASUS",
-          "coupon": "A5US"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 6839.0,
@@ -26951,6 +26959,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 6839.0,
+          "store": "ASUS",
+          "coupon": "A5US"
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 6839.0,
           "store": "ASUS",
           "coupon": "A5US"
@@ -30551,14 +30565,8 @@
       "min_url": "https://www.dell.com/pt-br/shop/notebooks-gamer/spd/alienware16auroraac16250/ac16250_ltd_42",
       "min_coupon": "AFFCJCUPOMGM (-4.99%)",
       "last_price": 16264.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 13039.0,
-          "store": "Dell",
-          "coupon": "AFFCJCUPOMGM"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 13039.0,
@@ -31128,6 +31136,12 @@
           "price": 16264.0,
           "store": "Dell",
           "coupon": "AFFCJCUPOMGM"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 16264.0,
+          "store": "Dell",
+          "coupon": "AFFCJCUPOMGM"
         }
       ]
     },
@@ -31144,14 +31158,8 @@
       "min_url": "https://www.dell.com/pt-br/shop/laptop-computers/spd/alienware16auroraac16250/ac16250_ltd_24",
       "min_coupon": "AFFCJCUPOMGM (-4.99%)",
       "last_price": 13999.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 11115.0,
-          "store": "Dell",
-          "coupon": "AFFCJCUPOMGM"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 11115.0,
@@ -31718,6 +31726,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 13999.0,
+          "store": "Amazon",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 13999.0,
           "store": "Amazon",
           "coupon": ""
@@ -33822,14 +33836,8 @@
       "min_url": "https://br-store.acer.com/notebook-acer-anv15-52-96aqz-ci913900h-16gb-512gb-ssd-rtx4060-wnhasl64-black-fhd-15-6-nh-u0dal-002/p",
       "min_coupon": "",
       "last_price": 12517.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 13189.0,
-          "store": "KaBuM!",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 13189.0,
@@ -34396,6 +34404,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 12517.0,
+          "store": "Mercado Livre",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 12517.0,
           "store": "Mercado Livre",
           "coupon": ""
@@ -37719,14 +37733,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-predator-helios-neo-phn167172w6-i713650hx-13-windows-11-home-16gb-512gb-ssd-rtx-4060-16-wuxga",
       "min_coupon": "",
       "last_price": 10999.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 10999.0,
-          "store": "Mercado Livre",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 10999.0,
@@ -38293,6 +38301,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 10999.0,
+          "store": "Mercado Livre",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 10999.0,
           "store": "Mercado Livre",
           "coupon": ""
@@ -41619,14 +41633,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-predator-helios-neo-i714700hx-rtx-4070-16-qhd-240hz-16gb-ram-512gb-ssd-w11--phn167274vx",
       "min_coupon": "",
       "last_price": 12999.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 12999.0,
-          "store": "Mercado Livre",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 12999.0,
@@ -42193,6 +42201,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 12999.0,
+          "store": "Mercado Livre",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 12999.0,
           "store": "Mercado Livre",
           "coupon": ""
@@ -42212,14 +42226,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-predator-helios-neo-i914900hx-rtx-4070-16-qhd-240hz-32gb-ram-1tb-ssd-w11--phn167299my",
       "min_coupon": "",
       "last_price": 13999.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 13999.0,
-          "store": "Mercado Livre",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 13999.0,
@@ -42786,6 +42794,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 13999.0,
+          "store": "Mercado Livre",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 13999.0,
           "store": "Mercado Livre",
           "coupon": ""
@@ -43411,14 +43425,8 @@
       "min_url": "https://www.mercadolivre.com.br/notebook-predator-helios-com-inteligencia-artificial-intel-core-i7-14700hx-de-14-geracao-32gb-1tbssd-rtx-4070-windows-11-home-16-wqxga-ph16-72-72ja-preto/p/MLB38830786",
       "min_coupon": "MELHORDABLACK (-R$ 370)",
       "last_price": 19999.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 15:00",
-          "price": 15999.0,
-          "store": "Mercado Livre",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 15:30",
           "price": 15999.0,
@@ -43985,6 +43993,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 19999.0,
+          "store": "Mercado Livre",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 19999.0,
           "store": "Mercado Livre",
           "coupon": ""
@@ -45014,14 +45028,8 @@
       "min_url": "https://site.fastshop.com.br/notebook-gamer-asus-rog-strix-g16-g615lpcore-ultra-9nvidia-rtx%E2%84%A2-506032gb-ram1tbwin11-hometela-16eclipse-gray-s5012w-186743/p",
       "min_coupon": "",
       "last_price": 16244.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 15999.0,
-          "store": "Fast Shop",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 15999.0,
@@ -45591,6 +45599,12 @@
           "price": 16244.0,
           "store": "ASUS",
           "coupon": "A5US"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 16244.0,
+          "store": "ASUS",
+          "coupon": "A5US"
         }
       ]
     },
@@ -45607,14 +45621,8 @@
       "min_url": "https://www.kabum.com.br/produto/1005312/notebook-gamer-gigabyte-gaming-a18-18-qhd-165hz-amd-ryzen-7-260-32gb-1tb-ssd-nvidia-rtx-5070-w11-home-3whk3usc64sh",
       "min_coupon": "",
       "last_price": 16999.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:00",
-          "price": 20599.0,
-          "store": "KaBuM!",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 16:30",
           "price": 20599.0,
@@ -46181,6 +46189,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 16999.0,
+          "store": "KaBuM!",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 16999.0,
           "store": "KaBuM!",
           "coupon": ""
@@ -47487,14 +47501,8 @@
       "min_url": "https://avell.com.br/storm-570-intel-core-i9-14900hx-rtx5070",
       "min_coupon": "avell_QNC",
       "last_price": 10864.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 10864.0,
-          "store": "Avell",
-          "coupon": "avell_QNC"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 10864.0,
@@ -48064,6 +48072,12 @@
           "price": 10864.0,
           "store": "Avell",
           "coupon": "avell_QNC"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 10864.0,
+          "store": "Avell",
+          "coupon": "avell_QNC"
         }
       ]
     },
@@ -48080,14 +48094,8 @@
       "min_url": "https://br-store.acer.com/notebook-acer-phn16-73-96sw--cu9275hx--32gb--1tb-ssd--8g-gddr7--rtx5070--wnhasl64--black--lcd-16-nh-u2pal-002/p",
       "min_coupon": "BLACKACER12 (-12%)",
       "last_price": 12919.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 12143.12,
-          "store": "Acer",
-          "coupon": "BLACKMARI"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 12143.12,
@@ -48657,6 +48665,12 @@
           "price": 12919.0,
           "store": "Acer",
           "coupon": "FICACOMIGO"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 12919.0,
+          "store": "Acer",
+          "coupon": "FICACOMIGO"
         }
       ]
     },
@@ -48673,14 +48687,8 @@
       "min_url": "https://br-store.acer.com/notebook-acer-phn16-73-76tf--cu7255hx--16gb--512gb-ssd--8g-gddr7--rtx5070--wnhasl64--black--lcd-16-nh-u2pal-001/p",
       "min_coupon": "BLACKACER12 (-12%)",
       "last_price": 10259.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 9151.12,
-          "store": "Acer",
-          "coupon": "BLACKMARI"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 9151.12,
@@ -49250,6 +49258,12 @@
           "price": 10259.0,
           "store": "Acer",
           "coupon": "FICACOMIGO"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 10259.0,
+          "store": "Acer",
+          "coupon": "FICACOMIGO"
         }
       ]
     },
@@ -49266,14 +49280,8 @@
       "min_url": "https://avell.com.br/ion-a70-black-ultra7-155h-rtx5070",
       "min_coupon": "IONA70 (-R$ 1000)",
       "last_price": 11664.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 10999.0,
-          "store": "Avell",
-          "coupon": "IONA70"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 10999.0,
@@ -49840,6 +49848,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 11664.0,
+          "store": "Avell",
+          "coupon": "avell_QNC"
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 11664.0,
           "store": "Avell",
           "coupon": "avell_QNC"
@@ -51145,15 +51159,9 @@
       "min_store": "Lenovo",
       "min_url": "https://www.lenovo.com/br/pt/p/laptops/legion-laptops/legion-5-series/lenovo-legion-5i-gen-10-15-inch-intel/83n20003bo",
       "min_coupon": "AMIGOLENOVO (-4%)",
-      "last_price": 17755.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_price": 16675.0,
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 15503.0,
-          "store": "Lenovo",
-          "coupon": "AMIGOLENOVO"
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 15503.0,
@@ -51723,6 +51731,12 @@
           "price": 17755.0,
           "store": "Shopee",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 16675.0,
+          "store": "Lenovo",
+          "coupon": "AMIGOLENOVO"
         }
       ]
     },
@@ -52042,14 +52056,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-gamer-asus-rog-strix-g16-g615-i9-14900hx-rtx-5060",
       "min_coupon": "",
       "last_price": 12390.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 13493.06,
-          "store": "Amazon",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 13493.06,
@@ -52619,6 +52627,12 @@
           "price": 12390.0,
           "store": "Mercado Livre",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 12390.0,
+          "store": "Mercado Livre",
+          "coupon": ""
         }
       ]
     },
@@ -52635,14 +52649,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-lenovo-legion-5i-gen-10-oled-intel-core-ultra-7-255hx-rtx-5060-16gb-ram-1tb-ssd-windows-11",
       "min_coupon": "",
       "last_price": 12759.12,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 11831.99,
-          "store": "Lenovo",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 11831.99,
@@ -53212,6 +53220,12 @@
           "price": 12759.12,
           "store": "KaBuM!",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 12759.12,
+          "store": "KaBuM!",
+          "coupon": ""
         }
       ]
     },
@@ -53228,14 +53242,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-avell-storm-560-i714650hx-rtx-5060",
       "min_coupon": "",
       "last_price": 8999.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 9499.0,
-          "store": "Avell",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 9499.0,
@@ -53805,6 +53813,12 @@
           "price": 8999.0,
           "store": "Avell",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 8999.0,
+          "store": "Avell",
+          "coupon": ""
         }
       ]
     },
@@ -53821,14 +53835,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-avell-storm-560-amd-ryzen-7-255-rtx-5060",
       "min_coupon": "",
       "last_price": 8799.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 8499.0,
-          "store": "Avell",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 8499.0,
@@ -54395,6 +54403,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 8799.0,
+          "store": "Avell",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 8799.0,
           "store": "Avell",
           "coupon": ""
@@ -55029,14 +55043,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-avell-storm-560-i914900hx-rtx-5060",
       "min_coupon": "",
       "last_price": 9999.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 9499.0,
-          "store": "Avell",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 9499.0,
@@ -55606,6 +55614,12 @@
           "price": 9999.0,
           "store": "Avell",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 9999.0,
+          "store": "Avell",
+          "coupon": ""
         }
       ]
     },
@@ -55622,14 +55636,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-lenovo-loq-15irx9-i714700hx-rtx-4060-8gb-16gb-ram-512gb-ssd-win11",
       "min_coupon": "",
       "last_price": 9029.14,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 16:30",
-          "price": 8567.99,
-          "store": "Lenovo",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:00",
           "price": 8567.99,
@@ -56199,6 +56207,12 @@
           "price": 9029.14,
           "store": "Magalu",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 9029.14,
+          "store": "Magalu",
+          "coupon": ""
         }
       ]
     },
@@ -56214,15 +56228,9 @@
       "min_store": "Lenovo",
       "min_url": "https://benchpromos.com.br/notebooks/notebook-lenovo-legion-5i-gen-10-oled-intel-core-ultra-7-255hx-rtx-5070-32gb-ram-1tb-ssd-windows-11",
       "min_coupon": "",
-      "last_price": 16675.19,
-      "last_seen": "2026-12-23 04:52",
+      "last_price": 17755.08,
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 12:00",
-          "price": 15503.99,
-          "store": "Lenovo",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 12:30",
           "price": 15503.99,
@@ -56791,6 +56799,12 @@
           "ts": "2026-12-23 04:52",
           "price": 16675.19,
           "store": "Lenovo",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 17755.08,
+          "store": "Shopee",
           "coupon": ""
         }
       ]
@@ -57365,14 +57379,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-avell-ion-a70-black-intel-core-ultra-7-155h-rtx-5060",
       "min_coupon": "",
       "last_price": 9899.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 8999.0,
-          "store": "Avell",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 8999.0,
@@ -57942,6 +57950,12 @@
           "price": 9899.0,
           "store": "Avell",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 9899.0,
+          "store": "Avell",
+          "coupon": ""
         }
       ]
     },
@@ -58411,14 +58425,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-lenovo-loqe-15irx11-intel-core-i513450hx-rtx-5060-16gb-ram-512gb-ssd-windows-11",
       "min_coupon": "",
       "last_price": 8993.65,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 8421.68,
-          "store": "KaBuM!",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 8421.68,
@@ -58988,6 +58996,12 @@
           "price": 8993.65,
           "store": "KaBuM!",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 8993.65,
+          "store": "KaBuM!",
+          "coupon": ""
         }
       ]
     },
@@ -59004,14 +59018,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-avell-storm-570-i9-14900hx-rtx-5070",
       "min_coupon": "",
       "last_price": 10999.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 10999.0,
-          "store": "Avell",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 10999.0,
@@ -59578,6 +59586,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 10999.0,
+          "store": "Avell",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 10999.0,
           "store": "Avell",
           "coupon": ""
@@ -59597,14 +59611,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-asus-tuf-gaming-f16-fx608jmitu321w-intel-core-i5-14450hx-rtx-5060-16gb-ram-512gb-ssd-windows-11-home",
       "min_coupon": "",
       "last_price": 9404.15,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 9349.15,
-          "store": "KaBuM!",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 9349.15,
@@ -60171,6 +60179,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 9404.15,
+          "store": "ASUS",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 9404.15,
           "store": "ASUS",
           "coupon": ""
@@ -60189,15 +60203,9 @@
       "min_store": "NAVE",
       "min_url": "https://benchpromos.com.br/notebooks/notebook-gamer-nave-supernova-i914900hx-rtx-4070-gm6ix7x",
       "min_coupon": "",
-      "last_price": 11972.05,
-      "last_seen": "2026-12-23 04:52",
+      "last_price": 11612.89,
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 11972.05,
-          "store": "NAVE",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 11972.05,
@@ -60765,6 +60773,12 @@
         {
           "ts": "2026-12-23 04:52",
           "price": 11972.05,
+          "store": "NAVE",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 11612.89,
           "store": "NAVE",
           "coupon": ""
         }
@@ -60783,14 +60797,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-gamer-nave-estelar-i714700hx-rtx-4060-gm6ix0x",
       "min_coupon": "",
       "last_price": 7754.72,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 7994.56,
-          "store": "NAVE",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 7994.56,
@@ -61357,6 +61365,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 7754.72,
+          "store": "NAVE",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 7754.72,
           "store": "NAVE",
           "coupon": ""
@@ -61376,14 +61390,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-dell-alienware-area51-intel-core-ultra-9-275hx-rtx-5070-32gb-ram-1tb-ssd-windows-11",
       "min_coupon": "",
       "last_price": 25122.09,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 22139.08,
-          "store": "Dell",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 22139.08,
@@ -61950,6 +61958,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 25122.09,
+          "store": "Dell",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 25122.09,
           "store": "Dell",
           "coupon": ""
@@ -61969,14 +61983,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-avell-ion-a70-black-intel-core-ultra-7-155h-rtx-5070",
       "min_coupon": "",
       "last_price": 11799.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 11999.0,
-          "store": "Avell",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 11999.0,
@@ -62543,6 +62551,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 11799.0,
+          "store": "Avell",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 11799.0,
           "store": "Avell",
           "coupon": ""
@@ -62562,14 +62576,8 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-avell-ion-a65-intel-core-i9-14900hx-rtx-5060",
       "min_coupon": "",
       "last_price": 9999.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
-        {
-          "ts": "2026-11-29 17:00",
-          "price": 9499.0,
-          "store": "Avell",
-          "coupon": ""
-        },
         {
           "ts": "2026-11-29 17:30",
           "price": 9499.0,
@@ -63136,6 +63144,12 @@
         },
         {
           "ts": "2026-12-23 04:52",
+          "price": 9999.0,
+          "store": "Avell",
+          "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
           "price": 9999.0,
           "store": "Avell",
           "coupon": ""
@@ -64375,7 +64389,7 @@
       "min_url": "https://benchpromos.com.br/notebooks/notebook-alienware-16-aurora-ac16c7240hm50-intel-core-7-240h-rtx-5050-16gb-ram-1tb-ssd-windows-11",
       "min_coupon": "",
       "last_price": 13299.05,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
         {
           "ts": "2026-12-04 23:05",
@@ -64694,6 +64708,12 @@
           "price": 13299.05,
           "store": "Magalu",
           "coupon": ""
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 13299.05,
+          "store": "Magalu",
+          "coupon": ""
         }
       ]
     },
@@ -64798,7 +64818,7 @@
       "min_url": "https://www.lenovo.com/br/pt/p/laptops/loq-laptops/lenovo-loq-15-ahp-11-laptop/84ah0001bo",
       "min_coupon": "AMIGOLENOVO (-4%)",
       "last_price": 11231.0,
-      "last_seen": "2026-12-23 04:52",
+      "last_seen": "2026-12-23 12:47",
       "history": [
         {
           "ts": "2026-12-22 04:04",
@@ -64829,11 +64849,40 @@
           "price": 11231.0,
           "store": "Lenovo",
           "coupon": "AMIGOLENOVO"
+        },
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 11231.0,
+          "store": "Lenovo",
+          "coupon": "AMIGOLENOVO"
+        }
+      ]
+    },
+    "bench_77900ea0952f": {
+      "uid": "bench_77900ea0952f",
+      "source": "BenchPromos",
+      "title": "Notebook Avell STORM 550 Intel Core i5 14450HX RTX 5050",
+      "gpu": "RTX 5050",
+      "first_seen": "2026-12-23 12:47",
+      "first_price": 7299.0,
+      "min_price": 7299.0,
+      "min_price_ts": "2026-12-23 12:47",
+      "min_store": "Avell",
+      "min_url": "https://benchpromos.com.br/notebooks/notebook-avell-storm-550-intel-core-i5-14450hx-rtx-5050",
+      "min_coupon": "",
+      "last_price": 7299.0,
+      "last_seen": "2026-12-23 12:47",
+      "history": [
+        {
+          "ts": "2026-12-23 12:47",
+          "price": 7299.0,
+          "store": "Avell",
+          "coupon": ""
         }
       ]
     }
   },
-  "last_run": "2026-12-23 04:52",
+  "last_run": "2026-12-23 12:47",
   "boletando_cache": {
     "274672": {
       "closed": false,
