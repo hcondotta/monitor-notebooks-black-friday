@@ -1,8 +1,8 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-12-24 13:29` | **Rodadas:** `202` (desde `2026-11-27 00:36`)
-- **Catálogo em estoque:** `63` | **Imperdíveis:** `5` | **Boas promoções:** `8` | **16 GB + 1 slot livre:** `4` | **Radar Comunidade:** `0`
-- **Por faixa Pix:** **Ofertas -7000:** `5` | **Ofertas -8000:** `10` | **Ofertas -9000:** `9` | **Ofertas -10000:** `10` | **Ofertas -11000:** `5` | **Ofertas -12000:** `5` | **Ofertas -13000:** `8` | **Ofertas -14000:** `3` | **Ofertas -15000:** `1` | **Ofertas -17000:** `5` | **Ofertas -20000:** `1` | **Ofertas -26000:** `1`
+- **Última atualização:** `2026-12-24 18:34` | **Rodadas:** `203` (desde `2026-11-27 00:36`)
+- **Catálogo em estoque:** `62` | **Imperdíveis:** `5` | **Boas promoções:** `8` | **16 GB + 1 slot livre:** `4` | **Radar Comunidade:** `0`
+- **Por faixa Pix:** **Ofertas -7000:** `5` | **Ofertas -8000:** `10` | **Ofertas -9000:** `9` | **Ofertas -10000:** `10` | **Ofertas -11000:** `5` | **Ofertas -12000:** `5` | **Ofertas -13000:** `8` | **Ofertas -14000:** `3` | **Ofertas -15000:** `1` | **Ofertas -17000:** `4` | **Ofertas -20000:** `1` | **Ofertas -26000:** `1`
 
 ## 1. Ofertas por Faixa de Preço (-6000, -7000, -8000, -9000...)
 ### 🏷️ Ofertas -7000 (R$ 6.001 a R$ 7.000) — 5 notebook(s)
@@ -97,11 +97,10 @@
 |---:|---|---|---|---|---:|---:|---:|---|---|
 | **45** | Preço Normal / Caro | **RTX 5060** | Samsung Galaxy Book6 Ultra NP960UJH-YG1BR | 32 GB sold. + 0 livres | 90 W | **R$ 14.849** | R$ 14.849 | QNC: R$ 12.464 / Noite: R$ 13.387 | [Samsung](https://shop.samsung.com/br/samsung-galaxy-book6-ultra-16-touch-amoled-2x-intel-core-ultra-7-356h-32gb-1tb-ssd-nvdia-rtx-5060/p) (`MEUDESCONTO`) |
 
-### 🏷️ Ofertas -17000 (R$ 16.001 a R$ 17.000) — 5 notebook(s)
+### 🏷️ Ofertas -17000 (R$ 16.001 a R$ 17.000) — 4 notebook(s)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
 |---:|---|---|---|---|---:|---:|---:|---|---|
 | **50** | ACOMPANHAR | **RTX 5070** | ASUS ROG Strix G16 G615LP-S5012W | 2x 16 GB + 0 livres | 115 W | **R$ 16.244** | R$ 16.244 | QNC: R$ 15.569 / Noite: R$ 15.999 | [ASUS](https://br.store.asus.com/notebook-gamer-asus-rog-strix-g16-g615lp-s5012w-eclipse-gray.html) (`A5US (-5%)`) |
-| **50** | ACOMPANHAR | **RTX 5070** | Lenovo Legion 5i 83N20003BO | 2x 16 GB + 0 livres | 115 W | **R$ 16.675** | R$ 16.675 | QNC: R$ 15.503 / Noite: R$ 15.503 | [Lenovo](https://www.lenovo.com/br/pt/p/laptops/legion-laptops/legion-5-series/lenovo-legion-5i-gen-10-15-inch-intel/83n20003bo) (`AMIGOLENOVO (-4%)`) |
 | **50** | ACOMPANHAR | **RTX 5070** | Notebook Lenovo Legion 5i Gen 10 OLED Intel Core Ultra 7 255HX RTX 5070 32GB RAM 1TB SSD Windows 11 | 32 GB | 115 W | **R$ 16.675** | R$ 16.675 | QNC: — / Noite: R$ 15.504 | [Lenovo](https://benchpromos.com.br/notebooks/notebook-lenovo-legion-5i-gen-10-oled-intel-core-ultra-7-255hx-rtx-5070-32gb-ram-1tb-ssd-windows-11) |
 | **50** | ACOMPANHAR | **RTX 5070** | Gigabyte AORUS A18 3WHK3USC64SH | 2x 16 GB + 0 livres | 80 W | **R$ 16.999** | R$ 16.999 | QNC: R$ 7.599 / Noite: R$ 16.499 | [KaBuM!](https://www.kabum.com.br/produto/1005312/notebook-gamer-gigabyte-gaming-a18-18-qhd-165hz-amd-ryzen-7-260-32gb-1tb-ssd-nvidia-rtx-5070-w11-home-3whk3usc64sh) |
 | **38** | Preço Normal / Caro | **RTX 5050** | Dell Alienware 16 Aurora AC16-C7240H-M90 | 2x 16 GB + 0 livres | 80 W | **R$ 16.264** | R$ 16.264 | QNC: R$ 12.783 / Noite: R$ 13.039 | [Dell](https://www.dell.com/pt-br/shop/notebooks-gamer/spd/alienware16auroraac16250/ac16250_ltd_42) (`AFFCJCUPOMGM (-4.99%)`) |
