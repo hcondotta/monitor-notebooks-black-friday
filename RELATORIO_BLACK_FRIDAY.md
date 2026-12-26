@@ -1,6 +1,6 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-12-25 22:47` | **Rodadas:** `208` (desde `2026-11-27 00:36`)
+- **Última atualização:** `2026-12-26 05:38` | **Rodadas:** `209` (desde `2026-11-27 00:36`)
 - **Catálogo em estoque:** `63` | **Imperdíveis:** `6` | **Boas promoções:** `9` | **16 GB + 1 slot livre:** `4` | **Radar Comunidade:** `0`
 - **Por faixa Pix:** **Ofertas -7000:** `6` | **Ofertas -8000:** `10` | **Ofertas -9000:** `8` | **Ofertas -10000:** `11` | **Ofertas -11000:** `5` | **Ofertas -12000:** `6` | **Ofertas -13000:** `8` | **Ofertas -14000:** `3` | **Ofertas -15000:** `1` | **Ofertas -17000:** `2` | **Ofertas -18000:** `1` | **Ofertas -20000:** `1` | **Ofertas -26000:** `1`
 
@@ -70,10 +70,10 @@
 |---:|---|---|---|---|---:|---:|---:|---|---|
 | **64** | BOA PROMOÇÃO | **RTX 5070** | Lenovo LOQ 84AH0001BO | 1x 16 GB + 1 slot livre | 100 W | **R$ 11.231** | R$ 11.231 | QNC: R$ 11.231 / Noite: R$ 11.231 | [Lenovo](https://www.lenovo.com/br/pt/p/laptops/loq-laptops/lenovo-loq-15-ahp-11-laptop/84ah0001bo) (`AMIGOLENOVO (-4%)`) |
 | **62** | BOA PROMOÇÃO | **RTX 5070** | Notebook Avell Ion A70 Black Intel Core Ultra 7 155H RTX 5070 | ? | 115 W | **R$ 11.799** | R$ 11.799 | QNC: — / Noite: R$ 11.799 | [Avell](https://benchpromos.com.br/notebooks/notebook-avell-ion-a70-black-intel-core-ultra-7-155h-rtx-5070) |
+| **55** | ACOMPANHAR | **RTX 4070** | Notebook Gamer NAVE SuperNova i9-14900Hx RTX 4070 TELA 16" 240hz GM6IX7X | 16 GB | 115 W | **R$ 11.613** | R$ 11.613 | QNC: — / Noite: R$ 11.613 | [NAVE](https://benchpromos.com.br/notebooks/notebook-gamer-nave-supernova-i914900hx-rtx-4070-gm6ix7x) |
 | **52** | ACOMPANHAR | **RTX 5050** | ASUS TUF Gaming 16 FX610JM-TU101W | 2x 8 GB + 0 livres | 80 W | **R$ 11.969** | R$ 11.969 | QNC: R$ 11.969 / Noite: R$ 11.969 | [ASUS](https://br.store.asus.com/notebook-asus-tuf-gaming-16-fx610jm-tu101w-off-black.html) (`A5US (-5%)`) |
 | **50** | ACOMPANHAR | **RTX 5060** | ASUS TUF Gaming F16 FX608JMI-TU326W | 2x 8 GB + 0 livres | 115 W | **R$ 11.114** | R$ 11.114 | QNC: R$ 10.755 / Noite: R$ 11.114 | [ASUS](https://br.store.asus.com/notebook-asus-tuf-gaming-f16-fx608jmi-tu326w-jaeger-gray.html) (`A5US (-5%)`) |
 | **50** | ACOMPANHAR | **RTX 5070** | Avell Ion A70 5070 MN000120 | 2x 8 GB + 0 livres | 115 W | **R$ 11.664** | R$ 11.664 | QNC: R$ 10.888 / Noite: R$ 10.999 | [Avell](https://avell.com.br/ion-a70-black-ultra7-155h-rtx5070) (`avell_QNC`) |
-| **43** | Preço Normal / Caro | **RTX 4070** | Notebook Gamer NAVE SuperNova i9-14900Hx RTX 4070 TELA 16" 240hz GM6IX7X | 16 GB | 115 W | **R$ 11.972** | R$ 11.972 | QNC: — / Noite: R$ 11.613 | [NAVE](https://navegamer.com.br/products/notebook-gamer-nave-supernova-i9-14900hx-rtx-4070-gm6ix7x) |
 
 ### 🏷️ Ofertas -13000 (R$ 12.001 a R$ 13.000) — 8 notebook(s)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
