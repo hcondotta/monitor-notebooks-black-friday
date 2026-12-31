@@ -1,6 +1,6 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-12-30 16:30` | **Rodadas:** `226` (desde `2026-11-27 00:36`)
+- **Última atualização:** `2026-12-30 21:40` | **Rodadas:** `227` (desde `2026-11-27 00:36`)
 - **Catálogo em estoque:** `61` | **Imperdíveis:** `6` | **Boas promoções:** `9` | **16 GB + 1 slot livre:** `4` | **Radar Comunidade:** `0`
 - **Por faixa Pix:** **Ofertas -7000:** `4` | **Ofertas -8000:** `12` | **Ofertas -9000:** `6` | **Ofertas -10000:** `8` | **Ofertas -11000:** `11` | **Ofertas -12000:** `3` | **Ofertas -13000:** `7` | **Ofertas -14000:** `3` | **Ofertas -15000:** `1` | **Ofertas -16000:** `1` | **Ofertas -17000:** `2` | **Ofertas -18000:** `1` | **Ofertas -20000:** `1` | **Ofertas -23000:** `1`
 
@@ -94,7 +94,7 @@
 ### 🏷️ Ofertas -15000 (R$ 14.001 a R$ 15.000) — 1 notebook(s)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
 |---:|---|---|---|---|---:|---:|---:|---|---|
-| **38** | Preço Normal / Caro | **RTX 5050** | Dell Alienware 16 Aurora AC16-C7240H-M50 | 2x 8 GB + 0 livres | 80 W | **R$ 14.191** | R$ 14.191 | QNC: R$ 8.398 / Noite: R$ 11.115 | [Dell](https://www.dell.com/pt-br/shop/laptop-computers/spd/alienware16auroraac16250/ac16250_ltd_24) (`AFFCJCUPOMGM (-4.99%)`) |
+| **38** | Preço Normal / Caro | **RTX 5050** | Dell Alienware 16 Aurora AC16-C7240H-M50 | 2x 8 GB + 0 livres | 80 W | **R$ 14.167** | R$ 14.167 | QNC: R$ 8.398 / Noite: R$ 11.115 | [KaBuM!](https://www.kabum.com.br/produto/927885/notebook-gamer-dell-alienware-16-aurora-ac16250-ac16-c7240h-m50-16-wqxga-intel-core7-16gb-1tbssd-nvidia-rtx5050-win11) |
 
 ### 🏷️ Ofertas -16000 (R$ 15.001 a R$ 16.000) — 1 notebook(s)
 | Score | Status | GPU | Modelo | RAM & Slots | TGP | Preço Pix | Efetivo 16GB+ | Menor Hist. / Noite | Loja & Cupom |
