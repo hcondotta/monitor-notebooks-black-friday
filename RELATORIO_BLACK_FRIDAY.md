@@ -1,6 +1,6 @@
 # Monitor Black Friday v2 — Notebooks 8 GB VRAM (9 Fontes)
 
-- **Última atualização:** `2026-12-31 18:52` | **Rodadas:** `230` (desde `2026-11-27 00:36`)
+- **Última atualização:** `2026-12-31 23:44` | **Rodadas:** `231` (desde `2026-11-27 00:36`)
 - **Catálogo em estoque:** `61` | **Imperdíveis:** `6` | **Boas promoções:** `9` | **16 GB + 1 slot livre:** `4` | **Radar Comunidade:** `0`
 - **Por faixa Pix:** **Ofertas -7000:** `4` | **Ofertas -8000:** `12` | **Ofertas -9000:** `6` | **Ofertas -10000:** `8` | **Ofertas -11000:** `11` | **Ofertas -12000:** `3` | **Ofertas -13000:** `7` | **Ofertas -14000:** `3` | **Ofertas -15000:** `1` | **Ofertas -16000:** `1` | **Ofertas -17000:** `2` | **Ofertas -18000:** `1` | **Ofertas -20000:** `1` | **Ofertas -23000:** `1`
 
@@ -36,7 +36,7 @@
 | **50** | ACOMPANHAR | **RTX 5060** | Avell Storm 560 MN000149 | 1x 8 GB + 1 slot livre | 115 W | **R$ 8.664** | R$ 9.014 | QNC: R$ 6.909 / Noite: R$ 8.409 | [Avell](https://avell.com.br/storm-560-amd-ryzen-7-255-rtx5060) (`avell_QNC`) |
 | **50** | ACOMPANHAR | **RTX 5060** | Notebook Avell STORM 560 AMD Ryzen 7 255 RTX 5060 | ? | 115 W | **R$ 8.799** | R$ 8.799 | QNC: — / Noite: R$ 8.499 | [Avell](https://benchpromos.com.br/notebooks/notebook-avell-storm-560-amd-ryzen-7-255-rtx-5060) |
 | **38** | Preço Normal / Caro | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-7300 | 1x 8 GB + 1 slot livre | 75 W | **R$ 8.799** | R$ 9.149 | QNC: R$ 6.884 / Noite: R$ 6.884 | [Acer](https://br-store.acer.com/notebook-gamer-acer-nitro-v16-anv16-i31-7300-intel-core-7-240h-8gb-ram-512gb-ssd-rtx-5050-windows-11-home-16-wuxga/p) (`FECHA2026`) |
-| **31** | Preço Normal / Caro | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-71BD | 2x 8 GB + 0 livres | 75 W | **R$ 8.799** | R$ 8.799 | QNC: R$ 6.839 / Noite: R$ 7.299 | [Mercado Livre](https://meli.la/2qtpXwz) |
+| **31** | Preço Normal / Caro | **RTX 5050** | Acer Aspire Nitro V16 ANV16-I31-71BD | 2x 8 GB + 0 livres | 75 W | **R$ 8.834** | R$ 8.834 | QNC: R$ 6.839 / Noite: R$ 7.299 | [Acer](https://br-store.acer.com/notebook-acer-anv16-i31-71bd-c7240h-16gb-512gb-ssd-rtx-5050-agpos-black-lcd-16-nh-u7gal-001/p) (`BLACKMARI (-7%)`) |
 | **16** | Preço Normal / Caro | **RTX 5060** | Notebook Lenovo LOQ-e 15IRX11 Intel Core i5-13450HX RTX 5060 16GB RAM 512GB SSD Windows 11 | 16 GB | 65 W | **R$ 8.994** | R$ 8.994 | QNC: — / Noite: R$ 8.422 | [KaBuM!](https://benchpromos.com.br/notebooks/notebook-lenovo-loqe-15irx11-intel-core-i513450hx-rtx-5060-16gb-ram-512gb-ssd-windows-11) |
 
 ### 🏷️ Ofertas -10000 (R$ 9.001 a R$ 10.000) — 8 notebook(s)
